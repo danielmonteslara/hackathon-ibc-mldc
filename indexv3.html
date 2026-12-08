@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LocalFit Lab</title>
+<meta name="claude:search" content="A market fit test app for companies expanding to a new country. The company enters its product, an analysis engine outputs habit clashes, positioning variants, visual this-or-that polls for local Gen Z, a cost and break-even analysis and a GO, PIVOT or KILL verdict. Includes a Pro plan with a demo checkout and a read-while-you-wait screen with case studies. Bold editorial design in cobalt, pink and orange.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,500&family=Permanent+Marker&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bold Dutch editorial agency, confident and playful but precise.
+   IDEA: a market-research lab report that comes alive: inputs in, analysis out, polls on Gen Z phones.
+   PICTURE: the live dashboard and the this-or-that poll cards with product mockups.
+   COLOUR+TYPE: off-white, near-black, cobalt, hot pink, safety orange, blush; Anton + Cormorant + Inter + mono.
+   LAYOUT: sticky header, poster hero, numbered steps, poll cards grid, verdict pinned on top. */
+:root{
+  --bg:#F6F6F3; --ink:#111111; --cobalt:#003BFF; --pink:#F262B5; --orange:#FF5400; --blush:#FADCEB;
+  --go:#00A86B; --pivot:#FFC400; --kill:#E5322D; --muted:#5d5d5d; --card:#ffffff;
+  --display:"Anton","Oswald","Impact","Arial Narrow Bold",sans-serif;
+  --serif:"Cormorant Garamond","Playfair Display",Georgia,serif;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --script:"Permanent Marker","Segoe Print","Bradley Hand",cursive;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;overflow-x:clip}
+a{color:var(--cobalt)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
+.mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;font-size:.75rem}
+.serif{font-family:var(--serif);font-weight:300;font-style:italic;text-transform:none;letter-spacing:0}
+h1,h2,h3,h4{margin:0;line-height:.95}
+.display{font-family:var(--display);text-transform:uppercase;font-weight:400}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* header */
+header.top{position:sticky;top:0;z-index:50;background:rgba(246,246,243,.94);backdrop-filter:blur(8px);border-bottom:2px solid var(--ink)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
+.logo{font-family:var(--script);color:var(--cobalt);font-size:1.7rem;text-decoration:none;transform:rotate(-3deg);display:inline-block;white-space:nowrap}
+nav.main{display:flex;gap:4px;background:#fff;border:2px solid var(--ink);padding:4px}
+nav.main a{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-decoration:none;color:var(--ink);padding:8px 10px;position:relative}
+nav.main a::after{content:"";position:absolute;left:10px;right:10px;bottom:4px;height:2px;background:var(--cobalt);transform:scaleX(0);transform-origin:left;transition:transform .25s}
+nav.main a:hover::after,nav.main a.active::after{transform:scaleX(1)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border:2px solid var(--ink);border-radius:2px;background:var(--pink);color:var(--ink);font-family:var(--mono);font-weight:700;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;text-decoration:none;box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.cobalt{background:var(--cobalt);color:#fff}.btn.ghost{background:#fff}.btn.dark{background:var(--ink);color:#fff}
+.btn.small{min-height:40px;padding:8px 12px;font-size:.72rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:2px 2px 0 var(--ink)}
+.menu-btn{display:none}
+@media (max-width:860px){nav.main{display:none;position:absolute;top:64px;left:12px;right:12px;flex-direction:column}nav.main.open{display:flex}nav.main a{padding:14px}.menu-btn{display:inline-flex}.top .run{display:none}}
+</style>
+</head>
+<body>
+<a class="sr" href="#app">Skip to the app</a>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="LocalFit Lab home">LocalFit Lab</a>
+    <nav class="main" id="nav" aria-label="Main">
+      <a href="#app" data-nav>THE APP</a>
+      <a href="#how" data-nav>READ ME</a>
+      <a href="#pricing" data-nav>PRICING</a>
+    </nav>
+    <span style="display:flex;gap:8px;align-items:center">
+      <span class="mono" id="planBadge" style="border:2px solid var(--ink);padding:4px 8px;background:#fff">FREE</span>
+      <a class="btn small run" href="#app" data-nav>Start a test ↗</a>
+      <button class="btn small ghost menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav">Menu</button>
+    </span>
+  </div>
+</header>
+
+<style>
+.hero{position:relative;padding:clamp(44px,8vw,100px) 0 clamp(36px,6vw,64px);text-align:center;overflow:hidden;border-bottom:2px solid var(--ink)}
+.hero h1{font-size:clamp(3.1rem,12vw,9rem);line-height:.88}
+.hero h1 .serif{display:block;font-size:.55em;color:var(--cobalt);line-height:1.05;margin:.08em 0}
+.hero p.lead{max-width:600px;margin:22px auto 26px;font-size:clamp(1.05rem,2.2vw,1.25rem)}
+.hero .fact{max-width:760px;margin:26px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left}
+.hero .fact div{background:#fff;border:2px solid var(--ink);padding:12px 14px;font-size:.9rem}
+.hero .fact .src{display:block;color:var(--muted);font-size:.74rem;margin-top:4px}
+.qmiss{border:2px dashed var(--orange)!important;background:#FFF1E8!important}
+.sticker{position:absolute;font-family:var(--mono);font-weight:700;font-size:.72rem;letter-spacing:.06em;padding:10px 14px;border:3px solid #fff;box-shadow:0 0 0 2px var(--ink),5px 5px 0 2px var(--ink);white-space:nowrap;z-index:1;animation:float 6s ease-in-out infinite}
+@keyframes float{50%{translate:0 -8px}}
+.s1{top:7%;left:4%;background:var(--pink);transform:rotate(-8deg)}
+.s2{top:12%;right:5%;background:var(--orange);transform:rotate(7deg);animation-delay:-2s}
+.s3{top:44%;left:2%;background:var(--blush);transform:rotate(5deg);animation-delay:-4s}
+.s4{top:48%;right:2%;background:var(--cobalt);color:#fff;transform:rotate(-6deg);animation-delay:-1s}
+@media (max-width:860px){.s3,.s4{display:none}.sticker{font-size:.6rem;padding:6px 8px}.s1{top:1.5%}.s2{top:2.5%}.hero .fact{grid-template-columns:1fr}}
+</style>
+<section class="hero" id="top">
+  <span class="sticker s1">TEST BEFORE SCALE</span>
+  <span class="sticker s2">LOCAL ≠ GLOBAL</span>
+  <span class="sticker s3">ASK GEN Z FIRST</span>
+  <span class="sticker s4">NO EVIDENCE? NO SCALE</span>
+  <div class="wrap">
+    <span class="mono" style="background:var(--ink);color:#fff;padding:4px 8px">MNG304 Hackathon · Challenge I4</span>
+    <h1 class="display" style="margin-top:14px">Don't scale.<span class="serif">test the fit first.</span>Think local.</h1>
+    <p class="lead">Enter your product. LocalFit Lab finds where it clashes with local habits, turns that into one-tap photo polls for local Gen Z, and tells you <b>GO, PIVOT or KILL</b> — before a €250,000 launch.</p>
+    <a class="btn" href="#app" data-nav>Run the market fit test ↗</a>
+      </div>
+</section>
+
+<style>
+section{scroll-margin-top:72px}
+.sec{padding:clamp(44px,7vw,90px) 0}
+.sec-title{font-size:clamp(2.4rem,7vw,5.2rem);margin-bottom:12px}
+.sec-title .serif{color:var(--cobalt)}
+.kicker{display:inline-block;margin-bottom:10px;background:var(--ink);color:#fff;padding:4px 8px}
+.modebar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0 20px}
+.rail{display:flex;flex-wrap:wrap;border:2px solid var(--ink);background:#fff;margin-bottom:18px}
+.rail a{flex:1 1 auto;text-align:center;padding:10px 8px;text-decoration:none;color:var(--ink);border-right:2px solid var(--ink);font-family:var(--mono);font-size:.68rem;letter-spacing:.05em}
+.rail a:last-child{border-right:0}.rail a.done{background:var(--blush)}
+.card{background:var(--card);border:2px solid var(--ink);padding:clamp(16px,3vw,28px);margin-bottom:22px;position:relative}
+.card h3{font-family:var(--display);text-transform:uppercase;font-size:clamp(1.6rem,4vw,2.4rem);font-weight:400;margin-bottom:6px}
+.card h3 .num{color:var(--cobalt);margin-right:8px}
+.card .sub{color:var(--muted);margin:0 0 14px}
+.who{display:inline-block;font-family:var(--mono);font-size:.64rem;font-weight:700;letter-spacing:.07em;padding:3px 8px;border:2px solid var(--ink);margin-bottom:8px}
+.who.in{background:#fff}.who.ai{background:var(--ink);color:#fff}
+.tag{display:inline-block;font-family:var(--mono);font-size:.64rem;letter-spacing:.07em;font-weight:700;text-transform:uppercase;background:var(--cobalt);color:#fff;padding:3px 7px;margin:0 6px 6px 0;vertical-align:middle}
+.tag.pink{background:var(--pink);color:var(--ink)}.tag.ink{background:var(--ink)}.tag.pro{background:var(--orange);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:860px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+label.f{display:block;font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.field{margin-bottom:12px}
+input[type=text],input[type=number],select,textarea{width:100%;min-height:44px;padding:10px 12px;border:2px solid var(--ink);border-radius:2px;background:#fff;font-size:16px}
+textarea{min-height:70px;resize:vertical}
+.err{color:var(--kill);font-size:.82rem;margin-top:4px}
+.invalid{border-color:var(--kill)!important;background:#fff4f4!important}
+.note{font-size:.84rem;color:var(--muted)}
+.btnrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.empty{border:2px dashed var(--ink);padding:18px;text-align:center;background:var(--bg)}
+.mcard{border:2px solid var(--ink);padding:14px;background:var(--bg)}
+.big{font-family:var(--display);font-size:2.2rem;line-height:1}
+.src{font-size:.75rem;color:var(--muted)}
+.pill{display:inline-block;font-family:var(--mono);font-size:.66rem;font-weight:700;padding:2px 7px;border:2px solid var(--ink)}
+.pill.live{background:#D8F7E9}.pill.ex{background:#FFF1E8}.pill.est{background:#EEF2FF}
+.alert{border:2px solid var(--ink);background:#FFF1E8;border-left:10px solid var(--orange);padding:12px 14px;margin:12px 0;font-size:.92rem}
+.alert.info{background:#EEF2FF;border-left-color:var(--cobalt)}.alert.good{background:#E6F7EF;border-left-color:var(--go)}
+.rate{border:2px solid var(--ink);padding:12px;margin-bottom:10px;background:#fff}
+.rate .q{font-weight:600}
+.rate .ends{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin:4px 0}
+.scale{display:flex;gap:6px;flex-wrap:wrap}
+.scale button{width:44px;height:44px;border:2px solid var(--ink);background:#fff;font-family:var(--mono);font-weight:700;cursor:pointer;border-radius:2px}
+.scale button[aria-pressed=true]{background:var(--cobalt);color:#fff}
+.evtoggle{display:flex;margin-top:8px;flex-wrap:wrap}
+.evtoggle button{min-height:36px;padding:6px 10px;border:2px solid var(--ink);background:#fff;font-family:var(--mono);font-size:.66rem;cursor:pointer}
+.evtoggle button+button{border-left:0}
+.evtoggle button[aria-pressed=true]{background:var(--ink);color:#fff}
+.clash{background:var(--blush)}
+.meter{height:16px;border:2px solid var(--ink);background:#fff;position:relative}.meter i{position:absolute;inset:0 auto 0 0;background:var(--cobalt)}
+.vcard{border:2px solid var(--ink);padding:14px;background:#fff;display:flex;flex-direction:column;gap:6px}
+.vcard .vid{font-family:var(--display);font-size:2.4rem;line-height:1;color:var(--cobalt)}
+.vcard.best{background:var(--blush);box-shadow:6px 6px 0 var(--pink)}
+.big-num{font-family:var(--display);font-size:clamp(1.9rem,6vw,3rem);line-height:1}
+table.t{width:100%;border-collapse:collapse;font-size:.9rem}
+table.t th,table.t td{border:2px solid var(--ink);padding:8px;text-align:left;vertical-align:top}
+table.t th{background:var(--bg);font-family:var(--mono);font-size:.66rem;letter-spacing:.06em;text-transform:uppercase}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+input[type=file]{width:100%;max-width:100%}
+</style>
+
+<!-- ====================== THE APP ====================== -->
+<section class="sec" id="app" tabindex="-1">
+  <div class="wrap">
+    <span class="mono kicker">The app</span>
+    <h2 class="display sec-title">The market fit <span class="serif">lab.</span></h2>
+    <p class="note" style="max-width:760px">You give us the product. We do the rest.</p>
+    <div class="modebar">
+      <button class="btn cobalt" id="loadDemo">Load demo: Starbucks in Australia</button>
+      <button class="btn ghost" id="resetAll">Reset all</button>
+      <span class="pill ex" id="demoFlag" hidden>DEMO — EXAMPLE DATA</span>
+    </div>
+
+    <!-- VERDICT -->
+    <style>
+    .verdict{border:3px solid var(--ink);padding:clamp(16px,3vw,26px);margin-bottom:22px;background:#fff}
+    .verdict .vword{font-family:var(--display);font-size:clamp(3rem,12vw,6.5rem);line-height:.9}
+    .verdict.GO{background:#DDF5EA}.verdict.GO .vword{color:var(--go)}
+    .verdict.PIVOT{background:#FFF4CC}.verdict.PIVOT .vword{color:#8A6800}
+    .verdict.KILL{background:#FCE0DF}.verdict.KILL .vword{color:var(--kill)}
+    .verdict.WAIT .vword{color:var(--muted)}
+    .signals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+    .sig{border:2px solid var(--ink);background:#fff;padding:10px;font-size:.84rem}
+    .sig b{display:block;font-family:var(--mono);font-size:.66rem;letter-spacing:.06em;text-transform:uppercase}
+    .ok{color:var(--go);font-weight:700}.bad{color:var(--kill);font-weight:700}.mid{color:#8A6800;font-weight:700}
+    @media (max-width:860px){.signals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    </style>
+    <div class="verdict WAIT" id="verdict" aria-live="polite">
+      <span class="who ai">AI OUTPUT · STEP 6</span>
+      <span class="mono" style="display:block">Final verdict · prototype-stage decision, not proof of market demand</span>
+      <div class="vword" id="vWord">—</div>
+      <p id="vText" style="font-size:1.1rem;max-width:780px">Fill in Step 1 and run the analysis.</p>
+      <div class="signals" id="vSignals"></div>
+      <div class="btnrow"><button class="btn small ghost" id="copyReport">Copy verdict report</button></div>
+    </div>
+
+    <nav class="rail" aria-label="Steps">
+      <a href="#s1" id="r1">1 Your product</a><a href="#s2" id="r2">2 Market fit</a><a href="#s3" id="r3">3 Variants</a><a href="#s4" id="r4">4 Photo polls · PRO</a><a href="#s5" id="r5">5 Cost analysis</a><a href="#s6" id="r6">6 Verdict</a>
+    </nav>
+
+    <!-- STEP 1 -->
+    <div class="card" id="s1">
+      <span class="who in">YOUR INPUT</span>
+      <h3><span class="num">01</span>Your product</h3>
+      <p class="sub">Seven short fields and an optional product photo. That's all we need.</p>
+      <div class="grid2">
+        <div class="field"><label class="f" for="pName">Product name</label><input type="text" id="pName" maxlength="60" placeholder="e.g. Sweet iced coffee"><div class="err"></div></div>
+        <div class="field"><label class="f" for="pCat">Category</label><input type="text" id="pCat" maxlength="40" placeholder="e.g. Coffee & beverages"><div class="err"></div></div>
+        <div class="field"><label class="f" for="pHome">Home country</label><input type="text" id="pHome" maxlength="40" placeholder="e.g. United States" autocomplete="country-name"><div class="err"></div></div>
+        <div class="field"><label class="f" for="pTarget">Target country</label><input type="text" id="pTarget" maxlength="40" placeholder="e.g. Australia" autocomplete="off"><div class="err"></div></div>
+        <div class="field"><label class="f" for="pCost">Unit cost at home (€)</label><input type="number" id="pCost" min="0" step="0.01" inputmode="decimal"><div class="err"></div></div>
+        <div class="field"><label class="f" for="pPrice">Planned selling price (€, incl. tax)</label><input type="number" id="pPrice" min="0" step="0.01" inputmode="decimal"><div class="err"></div></div>
+      </div>
+      <div class="field"><label class="f" for="pSold">How it's sold at home (1–2 sentences)</label><textarea id="pSold" maxlength="200" placeholder="e.g. Sweet coffee for busy people on the go."></textarea><div class="err"></div></div>
+      <div class="grid2">
+        <div class="field"><label class="f" for="pAud">Target audience</label><input type="text" id="pAud" maxlength="60" placeholder="e.g. Gen Z / university students"><div class="err"></div></div>
+        <div class="field"><label class="f" for="pPhoto">Product photo (optional — otherwise we draw mockups)</label><input type="file" id="pPhoto" accept="image/*" style="min-height:44px"></div>
+      </div>
+      <div class="btnrow"><button class="btn" id="analyze">Run AI analysis ↗</button></div>
+
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="card" id="s2">
+      <span class="who ai">AI OUTPUT</span>
+      <h3><span class="num">02</span>Market & habit fit</h3>
+      <div id="s2body"></div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="card" id="s3">
+      <span class="who ai">AI OUTPUT</span>
+      <h3><span class="num">03</span>Three positioning variants</h3>
+      <p class="sub">Same product, three ways to sell it here.</p>
+      <div id="s3body"></div>
+    </div>
+
+    <!-- STEP 4 -->
+    <style>
+    .lock{position:relative}
+    .lockveil{position:absolute;inset:0;background:rgba(246,246,243,.86);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:5;padding:20px}
+    .lockveil .box{background:#fff;border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:22px;max-width:460px;text-align:center}
+    .polls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    @media (max-width:860px){.polls{grid-template-columns:minmax(0,1fr)}}
+    .poll{border:2px solid var(--ink);background:#fff}
+    .poll .ph{padding:10px 12px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+    .poll .q{font-family:var(--display);font-size:1.4rem;text-transform:uppercase;line-height:1.05;padding:12px 12px 4px}
+    .poll .orig{padding:0 12px 8px;font-size:.78rem;color:var(--muted)}
+    .pair{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:2px solid var(--ink)}
+    .opt{position:relative;padding:8px;text-align:center;border-right:2px solid var(--ink);background:var(--bg)}
+    .opt:last-child{border-right:0}
+    .opt .img{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff;border:2px solid var(--ink);position:relative}
+    .opt .img img,.opt .img svg{width:100%;height:100%;object-fit:cover;display:block}
+    .opt .badge{position:absolute;left:6px;bottom:6px;background:var(--ink);color:#fff;font-family:var(--mono);font-size:.66rem;padding:3px 6px;max-width:calc(100% - 12px)}
+    .opt .lbl{font-weight:600;font-size:.88rem;margin-top:6px;line-height:1.25}
+    .opt .pct{font-family:var(--display);font-size:1.6rem;line-height:1;margin-top:4px}
+    .opt.win{background:var(--blush)}
+    .poll .pf{padding:10px 12px;border-top:2px solid var(--ink);display:flex;gap:8px;flex-wrap:wrap}
+    .brk{font-size:.8rem}
+    .vote{position:fixed;inset:0;z-index:150;background:var(--blush);display:none;overflow:auto;padding:20px}
+    .vote.on{display:block}
+    .vote .inner{max-width:520px;margin:0 auto}
+    .vote .pair .opt{cursor:pointer;background:#fff}
+    .vote .pair .opt:hover{background:var(--bg)}
+    .chips{display:flex;gap:8px;flex-wrap:wrap}
+    .chips button{min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:#fff;font-family:var(--mono);font-weight:700;cursor:pointer}
+    .chips button[aria-pressed=true]{background:var(--cobalt);color:#fff}
+    </style>
+    <div class="card" id="s4">
+      <span class="who ai">AI OUTPUT</span> <span class="tag pro">PRO</span>
+      <h3><span class="num">04</span>Zero-friction photo polls</h3>
+      <p class="sub">We turn your riskiest assumptions into one-tap photo polls, translate them, and post them where local Gen Z already scrolls.</p>
+      <div class="lock" id="lockWrap"><div id="s4body"></div></div>
+    </div>
+
+    <!-- STEP 5 -->
+    <div class="card" id="s5">
+      <span class="who ai">AI OUTPUT</span>
+      <h3><span class="num">05</span>Cost, tax &amp; break-even analysis</h3>
+      <p class="sub">Your real cost of entering, and what happens at the price locals picked.</p>
+      <div id="s5body"></div>
+    </div>
+
+    <!-- STEP 6 -->
+    <div class="card" id="s6">
+      <span class="who ai">AI OUTPUT</span>
+      <h3><span class="num">06</span>How the verdict is decided</h3>
+      
+      <div class="scroll"><table class="t">
+        <tr><th>Verdict</th><th>Rule</th></tr>
+        <tr><td><b style="color:var(--go)">GO</b></td><td>Purchase intent ≥ pass mark · the original version wins most polls · profitable at the poll price · compatibility ≥ 60 · saturation not High → a <b>controlled pilot</b> in one city, then scale step by step.</td></tr>
+        <tr><td><b style="color:#8A6800">PIVOT</b></td><td>Locals want it, but in an adapted form or at another price, or compatibility is 40–59.</td></tr>
+        <tr><td><b style="color:var(--kill)">KILL</b></td><td>Purchase intent below the pass mark · or unprofitable at the poll price · or saturation High with compatibility under 40.</td></tr>
+        <tr><td><b>WAIT</b></td><td>Fewer than 30 poll votes — not enough evidence yet.</td></tr>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== HOW IT WORKS ====================== -->
+<style>
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:2px solid var(--ink)}
+.split .l{background:var(--bg);padding:clamp(20px,4vw,40px)}
+.split .r{background:var(--cobalt);color:#fff;padding:clamp(20px,4vw,40px)}
+.chain{display:flex;flex-direction:column;gap:6px;font-family:var(--mono);font-size:.74rem}
+.chain div{background:#fff;color:var(--ink);border:2px solid var(--ink);padding:8px 10px}
+.chain .arr{background:none;border:0;color:#fff;padding:0 10px}
+.model{border-top:2px solid var(--ink);padding:14px 0}
+.model h4{margin:0 0 4px;font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:1.45rem}
+.model p{margin:4px 0}
+.map{width:100%;border-collapse:collapse;margin-top:14px;font-size:.86rem;background:#fff;color:var(--ink)}
+.map td,.map th{border:2px solid var(--ink);padding:7px;text-align:left}
+@media (max-width:860px){.split{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec" id="how" style="padding-top:0">
+  <div class="wrap">
+    <span class="mono kicker">Read me while you wait</span>
+    <h2 class="display sec-title">Read me <span class="serif">while you wait.</span></h2>
+    <div class="split">
+      <div class="l">
+        <h3 class="display" style="font-size:2rem;margin-bottom:6px">The theory, <span class="serif" style="color:var(--cobalt)">simply.</span></h3>
+        <div class="model"><h4>4Ps of innovation</h4><p>You can change the product, how it's made, who it's for, or the whole business. Going abroad, you usually keep the product and change <b>who it's for, when and at what price</b>. That's why the app gives you 3 versions.</p></div>
+        <div class="model"><h4>Rogers: does it fit?</h4><p>People adopt new things that <b>fit their habits</b>. If it clashes with how they live, it spreads slowly — however good it is.</p></div>
+        <div class="model"><h4>Rogers: can I try it?</h4><p>If trying is <b>easy and cheap</b>, more people try. One tap on a poll is the easiest try there is.</p></div>
+        <div class="model"><h4>Houde &amp; Hill: prototypes</h4><p>A prototype only has to answer one question. Ours asks: <b>would this mean something in your day?</b> No store, no stock — just a picture and a choice.</p></div>
+        <div class="model"><h4>The jagged frontier</h4><p>AI is fast at drafts, translations and numbers, and bad at knowing what people like. So <b>the app drafts, locals decide</b>.</p></div>
+        <div class="model"><h4>Say vs do</h4><p>"I like it" is cheap. Asking for a discount code is closer to buying. We decide the pass mark <b>before</b> the polls go out.</p></div>
+      </div>
+      <div class="r">
+        <h3 class="display" style="font-size:2rem;margin-bottom:10px">When brands <span class="serif">skipped the test.</span></h3>
+        <div class="model" style="border-color:#fff"><h4>Starbucks · Australia</h4><p>Opened in 2000, grew fast, and in 2008 closed <b>61 of 84 stores</b>. Locals found it too sweet and too expensive next to their own cafés.</p><p class="src" style="color:#cfd9ff">Starbucks Annual Report 2008 · CNBC 2018</p></div>
+        <div class="model" style="border-color:#fff"><h4>Walmart · Germany</h4><p>Asked staff to smile at customers and chant in the morning. It didn't fit. Left in 2006 and sold <b>85 stores</b> to Metro.</p><p class="src" style="color:#cfd9ff">NYT via YaleGlobal 2006</p></div>
+        <div class="model" style="border-color:#fff"><h4>Target · Canada</h4><p>Opened <b>133 stores</b> at once in 2013. Empty shelves and high prices — all closed in 2015. A small pilot would have shown it.</p><p class="src" style="color:#cfd9ff">Widely reported, 2015</p></div>
+        <p style="font-family:var(--serif);font-size:1.4rem;font-style:italic;margin-top:14px">Same lesson every time: test small, with locals, before you scale.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== PRICING ====================== -->
+<style>
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.plan{border:2px solid var(--ink);background:#fff;padding:20px;display:flex;flex-direction:column;gap:10px}
+.plan.hot{background:var(--blush);box-shadow:8px 8px 0 var(--pink)}
+.plan .pr{font-family:var(--display);font-size:3rem;line-height:1}
+.plan ul{margin:0;padding-left:18px}
+@media (max-width:860px){.plans{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec" id="pricing" style="background:#fff;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)">
+  <div class="wrap">
+    <span class="mono kicker">Pricing</span>
+    <h2 class="display sec-title">Cheaper than <span class="serif">one failed store.</span></h2>
+    <div class="plans" style="margin-top:20px">
+      <div class="plan"><span class="mono">Free</span><div class="pr">€0</div><ul><li>Steps 1–3: market fit &amp; 3 variants</li><li>Cost &amp; break-even estimate</li><li>Basic verdict</li></ul><button class="btn ghost" data-plan="free">Current plan</button></div>
+      <div class="plan hot"><span class="mono">Pro · most popular</span><div class="pr">€10<span class="serif" style="font-size:1.2rem"> /month</span></div><ul><li>Photo polls (5–10 cards), auto-translated</li><li>Story &amp; Telegram exports, voting link</li><li>Results by city &amp; age, purchase intent</li><li>Full GO / PIVOT / KILL report</li></ul><button class="btn" data-plan="pro">Go Pro</button></div>
+      <div class="plan"><span class="mono">Team</span><div class="pr">€25<span class="serif" style="font-size:1.2rem"> /month</span></div><ul><li>Everything in Pro</li><li>5 seats, unlimited markets</li><li>Micro-creator matching (coming)</li></ul><button class="btn ghost" data-plan="team">Choose Team</button></div>
+    </div>
+    
+  </div>
+</section>
+
+<style>
+.closing{background:var(--ink);color:#fff;text-align:center}
+.closing h2{font-size:clamp(3rem,11vw,8rem)}
+.closing h2 .serif{color:var(--pink);display:block;font-size:.55em}
+footer{background:var(--ink);color:#fff;border-top:2px solid #333;padding:28px 0}
+footer .wrap{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center}
+footer .logo{color:#fff}
+</style>
+<section class="sec closing">
+  <div class="wrap">
+    <h2 class="display">Prove it <span class="serif">locally.</span> Then scale.</h2>
+    <div style="height:22px"></div>
+    <a class="btn" href="#app" data-nav>Start a test ↗</a>
+  </div>
+</section>
+<footer>
+  <div class="wrap">
+    <a class="logo" href="#top">LocalFit Lab</a>
+    <div class="mono" style="font-size:.68rem;line-height:1.8">Hackathon prototype · ISM University · MNG304 · Challenge I4<br>Demo data is example data. Demo checkout takes no payment. No login, no tracking.</div>
+    <a class="btn small ghost" href="#top">Back to top ↑</a>
+  </div>
+</footer>
+
+<!-- ====================== OVERLAYS ====================== -->
+<style>
+.wait{position:fixed;inset:0;z-index:140;background:var(--bg);display:none;overflow:auto}
+.wait.on{display:block}
+.wait .inner{max-width:880px;margin:0 auto;padding:clamp(20px,5vw,48px) max(4vw,16px)}
+.steps{list-style:none;padding:0;margin:14px 0;font-family:var(--mono);font-size:.8rem}
+.steps li{padding:6px 0;border-bottom:1px solid #ddd;color:var(--muted)}
+.steps li.doing{color:var(--cobalt);font-weight:700}.steps li.done{color:var(--ink)}
+.steps li.done::before{content:"✓ ";color:var(--go)}.steps li.doing::before{content:"● "}
+.prog{height:14px;border:2px solid var(--ink);background:#fff;position:relative;margin:10px 0 20px}.prog i{position:absolute;inset:0 auto 0 0;background:var(--cobalt);transition:width .3s}
+.reads{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding-bottom:8px}
+.read{flex:0 0 100%;scroll-snap-align:start;border:2px solid var(--ink);padding:20px;background:#fff}
+.read.or{background:var(--orange)}.read.bl{background:var(--blush)}.read.co{background:var(--cobalt);color:#fff}
+.read h4{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(1.6rem,5vw,2.6rem);margin:6px 0 10px}
+.read .stat{font-family:var(--display);font-size:clamp(2.6rem,9vw,4.6rem);line-height:.9}
+.read .s{font-size:.75rem;opacity:.8;margin-top:10px}
+.modal{position:fixed;inset:0;background:rgba(17,17,17,.6);display:none;align-items:center;justify-content:center;z-index:160;padding:16px}
+.modal.on{display:flex}
+.modal .box{background:#fff;border:3px solid var(--ink);padding:22px;max-width:460px;width:100%;max-height:92vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;font-family:var(--mono);font-size:.78rem;z-index:200;border:2px solid #fff;display:none;max-width:90vw}
+.toast.on{display:block}
+</style>
+<div class="wait" id="wait" role="dialog" aria-modal="true" aria-labelledby="waitTitle">
+  <div class="inner">
+    <span class="mono kicker">Analysis running</span>
+    <h2 class="display" id="waitTitle" style="font-size:clamp(2.4rem,8vw,4.6rem)">Read while <span class="serif" style="color:var(--cobalt)">you wait.</span></h2>
+    <div class="prog"><i id="waitBar" style="width:0%"></i></div>
+    <ul class="steps" id="waitSteps"></ul>
+    <div class="reads" id="reads" tabindex="0" aria-label="Short reads"></div>
+    <div class="btnrow" style="justify-content:space-between">
+      <span class="btnrow" style="margin:0"><button class="btn small ghost" id="rPrev" aria-label="Previous read">←</button><button class="btn small ghost" id="rNext" aria-label="Next read">→</button></span>
+      <button class="btn" id="waitDone" disabled>Show my results ↗</button>
+    </div>
+  </div>
+</div>
+
+<div class="vote" id="voteView" role="dialog" aria-modal="true" aria-labelledby="voteQ">
+  <div class="inner" id="voteInner"></div>
+</div>
+
+<div class="modal" id="checkout" role="dialog" aria-modal="true" aria-labelledby="coTitle">
+  <div class="box">
+    <span class="mono kicker">Checkout</span>
+    <h3 class="display" id="coTitle" style="font-size:2rem">LocalFit <span id="coPlan">Pro</span></h3>
+    <div class="scroll"><table class="t" style="margin:12px 0">
+      <tr><td>Plan</td><td id="coName">Pro · monthly</td></tr>
+      <tr><td>Price</td><td id="coPrice">€10.00 / month</td></tr>
+      <tr><td>VAT</td><td>calculated at payment</td></tr>
+      <tr><td>Cancel</td><td>anytime</td></tr>
+    </table></div>
+    <div class="field"><label class="f" for="coCompany">Company name</label><input type="text" id="coCompany" maxlength="60" value="Iced Co. (example)"></div>
+    <div style="border:2px solid var(--ink);padding:12px;background:var(--bg);margin-bottom:10px">
+      <div class="mono" style="display:flex;justify-content:space-between"><span>Card</span><span class="pill ex">TEST MODE</span></div>
+      <div class="field" style="margin-top:8px"><label class="f" for="coCard">Card number</label><input type="text" id="coCard" value="4242 4242 4242 4242" readonly></div>
+      <div class="grid2"><div class="field"><label class="f" for="coExp">Expiry</label><input type="text" id="coExp" value="12 / 34" readonly></div><div class="field"><label class="f" for="coCvc">CVC</label><input type="text" id="coCvc" value="123" readonly></div></div>
+      <p class="note" style="margin:0">Example test card — fields are locked. No real card can be entered.</p>
+    </div>
+    <label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="coTerms" style="width:22px;height:22px"> I accept the terms (demo).</label>
+    <p class="note">Example payment in test mode — nothing is charged.</p>
+    <div class="err" id="coErr" role="alert"></div>
+    <div class="btnrow"><button class="btn" id="coPay">Pay <span id="coPayAmt">€10.00</span></button><button class="btn ghost" id="coCancel">Cancel</button></div>
+  </div>
+</div>
+
+<div class="modal" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+  <div class="box">
+    <h3 class="display" id="cmTitle" style="font-size:1.8rem">Reset everything?</h3>
+    <p>This clears the product, analysis, polls, votes and your plan on this device.</p>
+    <div class="btnrow"><button class="btn" id="cmYes">Yes, reset</button><button class="btn ghost" id="cmNo">Cancel</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+"use strict";
+/* =============== CONFIG =============== */
+// INTERVIEW QUOTE — paste the team's real quote here (word for word). Empty = placeholder shown.
+const QUOTE = { text: "", who: "" };
+
+// Built-in country table: used when the live lookup fails. pop/rate are approximate examples; VAT = standard rate.
+const CT = {
+  "australia":{iso:"AUS",cur:"AUD",pop:27000000,rate:1.70,lang:"en",vat:10,eu:false,cont:"OC",name:"Australia"},
+  "united states":{iso:"USA",cur:"USD",pop:335000000,rate:1.08,lang:"en",vat:0,eu:false,cont:"NA",name:"United States"},
+  "usa":"united states","us":"united states","america":"united states",
+  "united kingdom":{iso:"GBR",cur:"GBP",pop:68000000,rate:0.85,lang:"en",vat:20,eu:false,cont:"EU",name:"United Kingdom"},"uk":"united kingdom","england":"united kingdom",
+  "ireland":{iso:"IRL",cur:"EUR",pop:5300000,rate:1,lang:"en",vat:23,eu:true,cont:"EU",name:"Ireland"},
+  "spain":{iso:"ESP",cur:"EUR",pop:48000000,rate:1,lang:"es",vat:21,eu:true,cont:"EU",name:"Spain"},"españa":"spain",
+  "lithuania":{iso:"LTU",cur:"EUR",pop:2900000,rate:1,lang:"lt",vat:21,eu:true,cont:"EU",name:"Lithuania"},"lietuva":"lithuania",
+  "germany":{iso:"DEU",cur:"EUR",pop:84000000,rate:1,lang:"de",vat:19,eu:true,cont:"EU",name:"Germany"},
+  "france":{iso:"FRA",cur:"EUR",pop:68000000,rate:1,lang:"fr",vat:20,eu:true,cont:"EU",name:"France"},
+  "italy":{iso:"ITA",cur:"EUR",pop:59000000,rate:1,lang:"it",vat:22,eu:true,cont:"EU",name:"Italy"},
+  "netherlands":{iso:"NLD",cur:"EUR",pop:18000000,rate:1,lang:"nl",vat:21,eu:true,cont:"EU",name:"Netherlands"},"holland":"netherlands",
+  "portugal":{iso:"PRT",cur:"EUR",pop:10400000,rate:1,lang:"pt",vat:23,eu:true,cont:"EU",name:"Portugal"},
+  "poland":{iso:"POL",cur:"PLN",pop:37000000,rate:4.3,lang:"pl",vat:23,eu:true,cont:"EU",name:"Poland"},
+  "sweden":{iso:"SWE",cur:"SEK",pop:10500000,rate:11.4,lang:"en",vat:25,eu:true,cont:"EU",name:"Sweden"},
+  "canada":{iso:"CAN",cur:"CAD",pop:40000000,rate:1.48,lang:"en",vat:5,eu:false,cont:"NA",name:"Canada"},
+  "mexico":{iso:"MEX",cur:"MXN",pop:129000000,rate:19,lang:"es",vat:16,eu:false,cont:"NA",name:"Mexico"},
+  "japan":{iso:"JPN",cur:"JPY",pop:124000000,rate:160,lang:"en",vat:10,eu:false,cont:"AS",name:"Japan"}
+};
+const LANG_FROM_ISO639 = {eng:"en",spa:"es",lit:"lt",deu:"de",fra:"fr",ita:"it",nld:"nl",pol:"pl",por:"pt"};
+const LANG_NAME = {en:"English",es:"Spanish",lt:"Lithuanian",de:"German",fr:"French",it:"Italian",nl:"Dutch",pl:"Polish",pt:"Portuguese"};
+// Poll question templates (auto-translated; flag for native check)
+const TR = {
+  version:{en:"Which one would you try?",es:"¿Cuál probarías?",lt:"Kurį išbandytum?",de:"Welches würdest du probieren?",fr:"Lequel tu essaierais ?",it:"Quale proveresti?",nl:"Welke zou je proberen?",pl:"Który byś spróbował?",pt:"Qual experimentarias?"},
+  price:{en:"Which price would you pay?",es:"¿Qué precio pagarías?",lt:"Kokią kainą mokėtum?",de:"Welchen Preis würdest du zahlen?",fr:"Quel prix tu paierais ?",it:"Quale prezzo pagheresti?",nl:"Welke prijs zou je betalen?",pl:"Jaką cenę byś zapłacił?",pt:"Que preço pagarias?"},
+  occasion:{en:"When would you have it?",es:"¿Cuándo lo tomarías?",lt:"Kada jį rinktumeisi?",de:"Wann würdest du es nehmen?",fr:"Quand tu le prendrais ?",it:"Quando lo prenderesti?",nl:"Wanneer zou je het nemen?",pl:"Kiedy byś go wybrał?",pt:"Quando o tomarias?"},
+  pack:{en:"Which one would you pick up?",es:"¿Cuál cogerías?",lt:"Kurį paimtum?",de:"Welches würdest du nehmen?",fr:"Lequel tu prendrais ?",it:"Quale prenderesti?",nl:"Welke zou je pakken?",pl:"Który byś wziął?",pt:"Qual escolherias?"},
+  name:{en:"Which name do you like more?",es:"¿Qué nombre te gusta más?",lt:"Kuris pavadinimas labiau patinka?",de:"Welcher Name gefällt dir besser?",fr:"Quel nom tu préfères ?",it:"Quale nome ti piace di più?",nl:"Welke naam vind je leuker?",pl:"Która nazwa bardziej ci się podoba?",pt:"Que nome preferes?"},
+  size:{en:"Which size?",es:"¿Qué tamaño?",lt:"Kokio dydžio?",de:"Welche Größe?",fr:"Quelle taille ?",it:"Quale formato?",nl:"Welke maat?",pl:"Jaki rozmiar?",pt:"Que tamanho?"},
+  intent:{en:"Want a discount code at launch?",es:"¿Quieres un código de descuento en el lanzamiento?",lt:"Nori nuolaidos kodo atidarymo dieną?",de:"Willst du zum Start einen Rabattcode?",fr:"Tu veux un code promo au lancement ?",it:"Vuoi un codice sconto al lancio?",nl:"Wil je een kortingscode bij de lancering?",pl:"Chcesz kod rabatowy na start?",pt:"Queres um código de desconto no lançamento?"},
+  yes:{en:"Yes, send me one",es:"Sí, quiero uno",lt:"Taip, noriu",de:"Ja, gerne",fr:"Oui, je veux",it:"Sì, lo voglio",nl:"Ja, graag",pl:"Tak, chcę",pt:"Sim, quero"},
+  no:{en:"No thanks",es:"No, gracias",lt:"Ne, ačiū",de:"Nein, danke",fr:"Non merci",it:"No grazie",nl:"Nee, bedankt",pl:"Nie, dzięki",pt:"Não, obrigado"},
+  arvo:{en:"Afternoon",es:"Tarde",lt:"Popietė",de:"Nachmittag",fr:"Goûter",it:"Merenda",nl:"Middag",pl:"Popołudnie",pt:"Tarde"},
+  tap:{en:"Tap to vote",es:"Toca para votar",lt:"Paliesk ir balsuok",de:"Tippen zum Abstimmen",fr:"Touche pour voter",it:"Tocca per votare",nl:"Tik om te stemmen",pl:"Dotknij, aby zagłosować",pt:"Toca para votar"}
+};
+const RATINGS = [
+  {k:"taste", q:"Taste / features fit local preferences", lo:"Clashes", hi:"Fits", poll:"version"},
+  {k:"price", q:"Price fits local spending habits", lo:"Too expensive", hi:"Fits", poll:"price"},
+  {k:"occasion", q:"Usage occasion exists locally", lo:"No such habit", hi:"Common", poll:"occasion"},
+  {k:"channel", q:"Packaging / buying channel fits", lo:"Unusual", hi:"Usual", poll:"pack"},
+  {k:"alts", q:"Few loved local alternatives", lo:"Strong local favourites", hi:"Few", poll:"name"}
+];
+const CITIES = {AUS:["Sydney","Melbourne","Brisbane"],ESP:["Madrid","Barcelona","Valencia"],LTU:["Vilnius","Kaunas","Klaipėda"],DEU:["Berlin","Munich","Hamburg"],FRA:["Paris","Lyon","Marseille"],ITA:["Milan","Rome","Turin"],NLD:["Amsterdam","Rotterdam","Utrecht"],POL:["Warsaw","Kraków","Wrocław"],GBR:["London","Manchester","Edinburgh"],USA:["New York","Los Angeles","Chicago"],PRT:["Lisbon","Porto","Braga"],IRL:["Dublin","Cork","Galway"]};
+const AGES = ["16–19","20–24","25–29"];
+const LS = "localfitlab:v2";
+
+/* =============== STATE =============== */
+const blank = () => ({
+  demo:false, analyzed:false, pro:false,
+  p:{name:"",cat:"",home:"",target:"",cost:"",price:"",sold:"",aud:""}, photo:null,
+  c:null, h:null, // resolved countries
+  m:{infl:null,inflYear:null,gdp:null,gdpYear:null,rate:null,rateDate:null,rateLive:false,popLive:false,comp:"",compSrc:"",trend:"stable"},
+  r:{taste:null,price:null,occasion:null,channel:null,alts:null},
+  ev:{taste:"estimate",price:"estimate",occasion:"estimate",channel:"estimate",alts:"estimate"},
+  v:[], polls:[], votes:[], pass:35, passAtFirst:null,
+  money:{ship:"",duty:"",store:"",vat:"",full:"",test:"",sales:""}, est:{}
+});
+let S = load() || blank();
+function load(){ try{ const s=JSON.parse(localStorage.getItem(LS)); return s&&s.p ? Object.assign(blank(),s) : null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){ try{ const t=S.photo; S.photo=null; localStorage.setItem(LS, JSON.stringify(S)); S.photo=t; }catch(e2){} } }
+
+/* =============== HELPERS =============== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = v => { const n=parseFloat(v); return Number.isFinite(n)?n:null; };
+const eur = n => Number.isFinite(n) ? "€"+n.toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2}) : "—";
+const eur0 = n => Number.isFinite(n) ? "€"+Math.round(n).toLocaleString("en-GB") : "—";
+const int = n => Number.isFinite(n) ? Math.round(n).toLocaleString("en-GB") : "—";
+const lang = () => (S.c && S.c.lang) || "en";
+const T = k => (TR[k][lang()] || TR[k].en);
+const cur = () => (S.c && S.c.cur) || "EUR";
+const rate = () => (S.m.rate && S.m.rate>0) ? S.m.rate : ((S.c && S.c.rate) || 1);
+const sym = () => ({EUR:"€",USD:"US$",AUD:"A$",GBP:"£",CAD:"C$",PLN:"zł ",SEK:"kr ",MXN:"MX$",JPY:"¥"}[cur()] || cur()+" ");
+const local = e => Number.isFinite(e) ? sym()+(e*rate()).toLocaleString("en-GB",{minimumFractionDigits:cur()==="JPY"?0:2,maximumFractionDigits:cur()==="JPY"?0:2}) : "—";
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("on"),2600); }
+async function fetchJSON(url,ms=5000){ const c=new AbortController(); const t=setTimeout(()=>c.abort(),ms); try{ const r=await fetch(url,{signal:c.signal}); if(!r.ok) throw new Error(r.status); return await r.json(); } finally{ clearTimeout(t); } }
+function lookup(name){ let k=String(name||"").trim().toLowerCase(); let v=CT[k]; if(typeof v==="string") v=CT[v]; return v ? Object.assign({},v) : null; }
+function rng(seed){ let s=seed>>>0; return ()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
+const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* =============== PRODUCT MOCKUPS (SVG) =============== */
+function mock(o){
+  // o: {sugar:0-3, price:text, label:text, cup:"take"|"keep"|"ceramic", sun:"am"|"pm"|null, size:"s"|"m", color}
+  const col=o.color||"#003BFF", s=o.size==="s"?0.82:1;
+  const cup = o.cup==="ceramic"
+    ? `<path d="M70 120 h100 v60 a40 40 0 0 1 -40 40 h-20 a40 40 0 0 1 -40 -40z" fill="#fff" stroke="#111" stroke-width="5"/><path d="M170 140 q32 0 28 26 q-4 22 -30 22" fill="none" stroke="#111" stroke-width="5"/><ellipse cx="120" cy="120" rx="50" ry="10" fill="#7a4a2a" stroke="#111" stroke-width="5"/>`
+    : o.cup==="keep"
+    ? `<rect x="78" y="80" width="84" height="140" rx="10" fill="#F262B5" stroke="#111" stroke-width="5"/><rect x="72" y="64" width="96" height="24" rx="6" fill="#111"/><rect x="78" y="130" width="84" height="30" fill="#fff" stroke="#111" stroke-width="4"/>`
+    : `<path d="M78 76 h84 l-10 150 h-64z" fill="${col}" stroke="#111" stroke-width="5"/><rect x="70" y="62" width="100" height="18" rx="4" fill="#111"/><path d="M128 40 l-6 30" stroke="#111" stroke-width="6"/><rect x="84" y="128" width="72" height="34" fill="#fff" stroke="#111" stroke-width="4"/>`;
+  const label = o.label ? `<text x="120" y="151" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="${o.label.length>9?13:17}" fill="#111">${esc(o.label.toUpperCase()).slice(0,16)}</text>` : "";
+  let sugar=""; for(let i=0;i<(o.sugar||0);i++) sugar+=`<rect x="${186+ (i%2)*20}" y="${170-Math.floor(i/2)*20}" width="16" height="16" fill="#fff" stroke="#111" stroke-width="3"/>`;
+  const sun = o.sun==="am" ? `<circle cx="44" cy="46" r="18" fill="#FF5400" stroke="#111" stroke-width="4"/><text x="44" y="84" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">8:00</text>`
+            : o.sun==="pm" ? `<circle cx="44" cy="46" r="18" fill="#FADCEB" stroke="#111" stroke-width="4"/><path d="M30 46 h28" stroke="#111" stroke-width="3"/><text x="44" y="84" text-anchor="middle" font-family="monospace" font-size="12" fill="#111">16:00</text>` : "";
+  const price = o.price ? `<g transform="rotate(-8 190 50)"><rect x="150" y="30" width="84" height="38" fill="#FF5400" stroke="#111" stroke-width="4"/><text x="192" y="56" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="19" fill="#111">${esc(o.price)}</text></g>` : "";
+  return `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Product mockup"><rect width="240" height="240" fill="#F6F6F3"/><g transform="translate(${120-120*s} ${236-236*s}) scale(${s})">${cup}${label}</g>${sugar}${sun}${price}</svg>`;
+}
+function optImg(o){
+  if(S.photo){
+    // AI-style alternatives of the uploaded photo: a different treatment per option
+    let f="", frame="", extra="";
+    if(o.sugar!=null && o.sugar<2) f+="saturate(.55) brightness(1.12) ";
+    if(o.color==="#F262B5") f+="hue-rotate(290deg) saturate(1.2) ";
+    if(o.color==="#FF5400") f+="sepia(.35) saturate(1.4) ";
+    if(o.sun==="pm") f+="sepia(.25) brightness(1.05) ";
+    if(o.sun==="am") f+="contrast(1.1) brightness(1.06) ";
+    if(o.cup==="ceramic") { f+="sepia(.3) "; frame="border-radius:50%;transform:scale(.78);border:6px solid #fff;box-shadow:0 0 0 3px #111;"; }
+    if(o.size==="s") frame+="transform:scale(.68);";
+    if(o.label && o.color==="#FF5400") extra+=`<span class="badge" style="background:var(--orange);color:#111;top:6px;bottom:auto">${esc(o.label)}</span>`;
+    if(o.price) extra+=`<span class="badge" style="background:var(--orange);color:#111;top:6px;bottom:auto">${esc(o.price)}</span>`;
+    const ai = (f||frame) && !o.price ? `<span class="badge" style="right:6px;left:auto;top:6px;bottom:auto;background:var(--cobalt)">AI variant</span>` : "";
+    return `<img src="${S.photo}" alt="Product photo variant" style="${f?`filter:${f};`:""}${frame}">${extra}${ai}`;
+  }
+  return mock(o);
+}
+
+/* =============== READ WHILE YOU WAIT =============== */
+const READS = [
+  {cls:"or", k:"Case · Starbucks in Australia", t:"A global brand. An unfamiliar market.", stat:"61 of 84", b:"Starbucks entered Australia in 2000. In fiscal 2008 it closed 61 of its 84 company-operated stores — over 70%. Australians had a strong local café culture and found its coffee too sweet and too expensive. Research also points to strong local competition and expansion before local demand was proven.", s:"Starbucks 2008 Annual Report · CNBC (2018) · Patterson, Scott & Uncles (2010)"},
+  {cls:"bl", k:"Case · Walmart in Germany", t:"One way of working, many cultures.", stat:"85 stores sold", b:"Walmart left Germany in 2006 after about eight years. It had asked staff to smile at customers and join a morning chant — habits that did not fit. It sold its 85 stores to Metro.", s:"The New York Times via YaleGlobal (2006); Supermarket News (2006)"},
+  {cls:"", k:"Case · Target in Canada", t:"Big launch, no test.", stat:"133 stores", b:"Target opened 133 stores in Canada in 2013 almost at once. Empty shelves and prices higher than in its US stores disappointed customers, and in 2015 it closed all of them. A small pilot would have shown the problems first.", s:"Widely reported in 2015 (e.g. CBC, Reuters)"},
+  {cls:"co", k:"Theory · Rogers", t:"Compatibility & trialability.", stat:"Fit + try", b:"Rogers' Diffusion of Innovations: products spread faster when they fit people's existing habits (compatibility) and can be tried with low commitment (trialability). Step 2 scores the first; Step 4's one-tap polls are the second.", s:"Rogers, Diffusion of Innovations"},
+  {cls:"bl", k:"Theory · 4Ps of innovation", t:"Change the position, not the product.", stat:"4Ps", b:"Innovation can change the Product, the Process, the Position or the Paradigm. Entering a country is usually a Position problem: same product, new audience, new moment, new price. That is exactly what the 3 variants test.", s:"Tidd & Bessant, Managing Innovation"},
+  {cls:"", k:"Theory · Houde & Hill", t:"What do prototypes prototype?", stat:"Role", b:"A prototype tests the Role (what it means in someone's life), the Look & feel, or the Implementation. A photo poll is the cheapest Role prototype there is: no store, no stock, just a choice.", s:"Houde & Hill (1997)"},
+  {cls:"or", k:"Theory · Jagged frontier", t:"Machine for speed. People for judgement.", stat:"AI + you", b:"AI is great at some tasks and weak at others. Here the engine drafts estimates, variants and translations in seconds — but only local people can tell you if it tastes right, costs right and fits their day. So they vote.", s:"Dell'Acqua et al. (2023)"}
+];
+let readI=0, readTimer=null;
+function renderReads(){ $("reads").innerHTML = READS.map((r,i)=>`<article class="read ${r.cls}" id="read${i}"><span class="mono">${esc(r.k)}</span><h4>${esc(r.t)}</h4><div class="stat">${esc(r.stat)}</div><p>${esc(r.b)}</p><div class="s">Source: ${esc(r.s)}</div></article>`).join(""); }
+function goRead(i){ readI=(i+READS.length)%READS.length; const el=$("read"+readI); if(el) $("reads").scrollTo({left:el.offsetLeft-$("reads").offsetLeft,behavior:reduce()?"auto":"smooth"}); }
+
+/* =============== ANALYSIS ENGINE =============== */
+async function resolveCountry(name){
+  let base = lookup(name);
+  try{
+    const j = await fetchJSON(`https://restcountries.com/v3.1/name/${encodeURIComponent(name.trim())}?fields=name,cca3,currencies,population,languages,region`);
+    const arr = Array.isArray(j)?j:[j];
+    const pick = arr.find(x=>x.name && x.name.common && x.name.common.toLowerCase()===name.trim().toLowerCase()) || arr[0];
+    if(pick && pick.cca3){
+      const curr = Object.keys(pick.currencies||{})[0] || (base&&base.cur) || "EUR";
+      const lk = Object.keys(pick.languages||{}).map(k=>LANG_FROM_ISO639[k]).find(Boolean) || (base&&base.lang) || "en";
+      const b2 = base || {};
+      return {iso:pick.cca3, cur:curr, pop:pick.population||b2.pop||null, rate:b2.rate||null, lang:lk, vat:b2.vat!=null?b2.vat:null, eu:!!b2.eu, cont:b2.cont||pick.region, name:pick.name.common, popLive:true};
+    }
+  }catch(e){}
+  if(base) return Object.assign(base,{popLive:false});
+  return null;
+}
+async function runEngine(stepCb){
+  S.c = await resolveCountry(S.p.target); stepCb(1);
+  S.h = await resolveCountry(S.p.home) || {name:S.p.home, eu:false, cont:null};
+  if(!S.c){ S.c={iso:null,cur:"EUR",pop:null,rate:1,lang:"en",vat:null,eu:false,cont:null,name:S.p.target,popLive:false}; }
+  S.m.popLive=!!S.c.popLive;
+  const iso=S.c.iso, cu=S.c.cur;
+  const wb = ind => iso ? fetchJSON(`https://api.worldbank.org/v2/country/${iso}/indicator/${ind}?format=json&mrnev=1`).then(j=>{ const d=j&&j[1]&&j[1][0]; if(!d||d.value==null) throw 0; return {v:d.value,y:d.date}; }) : Promise.reject(0);
+  const [inf,gdp,fx] = await Promise.allSettled([ wb("FP.CPI.TOTL.ZG"), wb("NY.GDP.PCAP.CD"),
+    cu==="EUR" ? Promise.resolve({rate:1,date:"same currency"}) : fetchJSON(`https://api.frankfurter.app/latest?from=EUR&to=${cu}`).then(j=>{ const r=j.rates&&j.rates[cu]; if(!r) throw 0; return {rate:r,date:j.date}; }) ]);
+  S.m.infl = inf.status==="fulfilled"? inf.value.v : null; S.m.inflYear = inf.status==="fulfilled"? inf.value.y : null;
+  S.m.gdp = gdp.status==="fulfilled"? gdp.value.v : null; S.m.gdpYear = gdp.status==="fulfilled"? gdp.value.y : null;
+  if(fx.status==="fulfilled"){ S.m.rate=fx.value.rate; S.m.rateDate=fx.value.date; S.m.rateLive=true; } else { S.m.rate=S.c.rate||1; S.m.rateLive=false; }
+  stepCb(2);
+  if(!S.demo){ estimateRatings(); }
+  stepCb(3);
+  if(!S.demo || !S.v.length) S.v = genVariants();
+  stepCb(4);
+  if(!S.demo || !S.polls.length) S.polls = genPolls();
+  stepCb(5);
+  if(!S.demo) estimateMoney();
+  stepCb(6);
+}
+function estimateRatings(){
+  const price=num(S.p.price)||0, sold=(S.p.sold+" "+S.p.name).toLowerCase();
+  // price fit: price as % of a day's GDP per capita (GDP in USD → EUR approx /1.08)
+  let pr=3; if(S.m.gdp){ const day=S.m.gdp/1.08/365, pct=price/day*100; pr = pct<2?5:pct<4?4:pct<6?3:pct<9?2:1; }
+  const taste = /sweet|sugar|spicy|strong|salty/.test(sold) ? 2 : 3;
+  S.r={taste, price:pr, occasion:3, channel:3, alts:3};
+  S.ev={taste:"estimate",price:S.m.gdp?"estimate":"estimate",occasion:"estimate",channel:"estimate",alts:"estimate"};
+}
+function estimateMoney(){
+  const sameEU = S.c.eu && S.h && S.h.eu, sameCont = S.h && S.c.cont && S.h.cont===S.c.cont;
+  S.money = { ship: sameEU?"0.15":sameCont?"0.25":"0.40", duty: sameEU?"0":"5", store:"0.30", vat: S.c.vat!=null? String(S.c.vat) : "20", full:"250000", test:"1500", sales:"6000" };
+  S.est = {ship:true,duty:true,store:true,vat:S.c.vat==null,full:true,test:true,sales:true};
+}
+function genVariants(){
+  const p=S.p, price=num(p.price)||0, tasteClash=(S.r.taste||5)<=2;
+  const r1=x=>Math.round(x*10)/10;
+  return [
+    {id:"A", name:`${p.name} — as at home`, promise:p.sold||"Original positioning", occasion:"Same as at home", price:r1(price), why:"Control: does the home positioning work here?"},
+    {id:"B", name:`${p.name} as an afternoon treat${tasteClash?", less sweet":""}`, promise:`Same product for a new moment of the day${tasteClash?", adapted to local taste":""}.`, occasion:"Afternoon treat", price:r1(price*0.8), why:`Answers the ${tasteClash?"taste":"occasion"} clash.`},
+    {id:"C", name:`Small ${String(p.name).toLowerCase()} for students`, promise:"Smaller format, student price, new audience.", occasion:"Between classes", price:r1(price*0.6), why:"Answers the price clash with a lower-commitment format."}
+  ];
+}
+function genPolls(){
+  // Cards from the weakest habits first (Rogers compatibility) + always price and intent
+  const price=num(S.p.price)||0, low=r1x(price*0.7), loc = (S.c&&S.c.iso==="AUS") ? "Arvo" : T("arvo");
+  const nm=String(S.p.name||"Product");
+  const all = {
+    version:{key:"version", topic:"Taste", q:T("version"), en:TR.version.en, a:{lbl:"Original recipe",img:{sugar:3,label:nm.split(" ")[0],cup:"take"}}, b:{lbl:"Less sweet",img:{sugar:1,label:nm.split(" ")[0],cup:"take",color:"#7aa2ff"}}},
+    price:{key:"price", topic:"Price", q:T("price"), en:TR.price.en, a:{lbl:local(price),img:{price:local(price),cup:"take"},eur:price}, b:{lbl:local(low),img:{price:local(low),cup:"take"},eur:low}},
+    occasion:{key:"occasion", topic:"Occasion", q:T("occasion"), en:TR.occasion.en, a:{lbl:"Morning, on the go",img:{sun:"am",cup:"take"}}, b:{lbl:"Afternoon treat",img:{sun:"pm",cup:"take",color:"#F262B5"}}},
+    pack:{key:"pack", topic:"Packaging", q:T("pack"), en:TR.pack.en, a:{lbl:"Our takeaway cup",img:{cup:"take",label:nm.split(" ")[0]}}, b:{lbl:"Local café style",img:{cup:"ceramic"},noPhoto:true}},
+    name:{key:"name", topic:"Name", q:T("name"), en:TR.name.en, a:{lbl:nm,img:{cup:"take",label:nm.split(" ")[0]}}, b:{lbl:`${loc} ${nm.split(" ").slice(-1)[0]}`,img:{cup:"take",label:loc,color:"#FF5400"}}},
+    size:{key:"size", topic:"Size", q:T("size"), en:TR.size.en, a:{lbl:"Regular",img:{cup:"take",size:"m"}}, b:{lbl:"Small",img:{cup:"take",size:"s"}}}
+  };
+  const order = RATINGS.slice().sort((x,y)=>(S.r[x.k]||3)-(S.r[y.k]||3)).map(r=>r.poll);
+  const keys=[...new Set([...order,"price","size"])].slice(0,6);
+  if(!keys.includes("price")) keys[keys.length-1]="price";
+  const cards = keys.map((k,i)=>Object.assign({id:"P"+(i+1)},all[k]));
+  cards.push({id:"P"+(cards.length+1), key:"intent", topic:"Purchase intent", q:T("intent"), en:TR.intent.en, a:{lbl:T("yes"),img:null}, b:{lbl:T("no"),img:null}});
+  return cards;
+}
+function r1x(x){ return Math.round(x*10)/10; }
+function adsMock(pr){
+  const city=(CITIES[S.c&&S.c.iso]||["City"]); const p1=S.polls[0], p2=S.polls.find(x=>x.key==="price")||S.polls[1], p3=S.polls.find(x=>x.key==="intent");
+  const n=k=>{ const r=pr.by[k]; return r? r.a+r.b : 0; };
+  const phone=(app,acct,when,p,extra)=>`<div style="border:3px solid var(--ink);border-radius:22px;background:#111;padding:10px;max-width:260px;margin:0 auto">
+    <div style="background:${app==="Telegram"?"#e8f1fb":"linear-gradient(160deg,#FADCEB,#F6F6F3)"};border-radius:14px;padding:10px;min-height:380px;display:flex;flex-direction:column;gap:8px">
+      <div class="mono" style="font-size:.6rem;display:flex;justify-content:space-between"><b>${esc(acct)}</b><span>${esc(when)}</span></div>
+      <div style="font-family:var(--display);font-size:1.15rem;text-transform:uppercase;line-height:1.05">${esc(p.q)}</div>
+      ${p.key==="intent"?`<div class="big" style="text-align:center;padding:20px 0">🎟️</div>`:`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><div class="img" style="border:2px solid #111;aspect-ratio:1/1;overflow:hidden;background:#fff">${optImg(Object.assign({},p.a.img||{},{noPhoto:p.a.noPhoto,alt:0}))}</div><div class="img" style="border:2px solid #111;aspect-ratio:1/1;overflow:hidden;background:#fff">${optImg(Object.assign({},p.b.img||{},{noPhoto:p.b.noPhoto,alt:1}))}</div></div>`}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:.75rem;font-weight:700"><span style="background:#fff;border:2px solid #111;padding:6px;text-align:center">${esc(p.a.lbl)}</span><span style="background:#fff;border:2px solid #111;padding:6px;text-align:center">${esc(p.b.lbl)}</span></div>
+      <div class="mono" style="font-size:.6rem;margin-top:auto">${extra}</div>
+    </div></div>`;
+  return `<div style="margin:6px 0 18px"><h4 class="display" style="font-size:1.6rem;margin-bottom:4px">Posted for you</h4>
+    <p class="note" style="margin-top:0">LocalFit creates the ads and posts them through local student channels and micro-creators. Example mock-ups:</p>
+    <div class="grid3">
+      ${phone("Instagram","@"+city[0].toLowerCase().replace(/[^a-z]/g,"")+".students · Story",S.pro?"Posted 2h ago":"Ready to post",p1,S.pro?`${n(p1.id)} votes · Instagram story poll`:"Unlock Pro to auto-post")}
+      ${phone("Telegram",city[1]+" Uni Life · Telegram",S.pro?"Posted 1h ago":"Ready to post",p2,S.pro?`${n(p2.id)} votes · Telegram poll`:"Unlock Pro to auto-post")}
+      ${phone("TikTok","@"+city[2].toLowerCase().replace(/[^a-z]/g,"")+"eats · TikTok",S.pro?"Posted 40 min ago":"Ready to post",p3,S.pro?`${n(p3.id)} votes · link in bio`:"Unlock Pro to auto-post")}
+    </div><p class="note">Mock-ups for the prototype. Channel names are examples.</p></div>`;
+}
+function caption(p){
+  const nm=S.p.name||"it", city=(CITIES[S.c&&S.c.iso]||["your city"])[0];
+  const C={
+    version:`Same ${nm.toLowerCase()}, two recipes 👀 Which one are you grabbing?`,
+    price:`Be honest 💸 What would you actually pay for this in ${city}?`,
+    occasion:`Morning rush or afternoon treat? ☀️🌙 When would you have it?`,
+    pack:`Grab-and-go cup or proper café vibes? ☕ Pick one.`,
+    name:`New in ${city} — help us name it ✍️ Which sounds better?`,
+    size:`Big sip or quick one? 🥤 Choose your size.`,
+    intent:`Launching soon in ${city} 🚀 Want a launch-day discount code?`};
+  return `${C[p.key]||p.q}\n${p.q}\n${T("tap")} 👆`;
+}
+
+/* =============== CALCULATIONS =============== */
+function compat(){ const v=RATINGS.map(r=>S.r[r.k]).filter(Boolean); if(v.length<5) return null; const avg=v.reduce((a,b)=>a+b,0)/5; return {avg,score:Math.round((avg-1)/4*100)}; }
+function clashes(){ return RATINGS.filter(r=>S.r[r.k]).map(r=>({r,v:S.r[r.k]})).sort((a,b)=>a.v-b.v).slice(0,2).filter(x=>x.v<=3); }
+function saturation(){ const n=num(S.m.comp), pop=S.c&&S.c.pop; if(n===null||n<0||!pop) return null; const per=n/pop*100000; return {per,lvl:per<30?"Low":per<=80?"Medium":"High"}; }
+function pollRes(){
+  const by={}; S.polls.forEach(p=>by[p.id]={a:0,b:0,city:{},age:{}});
+  (S.pro?S.votes:[]).forEach(v=>{ const r=by[v.p]; if(!r) return; r[v.c]++; const cc=(r.city[v.city]=r.city[v.city]||{a:0,b:0}); cc[v.c]++; const aa=(r.age[v.age]=r.age[v.age]||{a:0,b:0}); aa[v.c]++; });
+  const intentCard=S.polls.find(p=>p.key==="intent"), priceCard=S.polls.find(p=>p.key==="price");
+  const ir=intentCard?by[intentCard.id]:null, nInt=ir?ir.a+ir.b:0;
+  const intent = nInt? ir.a/nInt*100 : null;
+  let adaptWins=0, origWins=0;
+  S.polls.filter(p=>p.key!=="intent"&&p.key!=="price").forEach(p=>{ const r=by[p.id]; if(r.a+r.b===0) return; if(r.b>r.a) adaptWins++; else origWins++; });
+  let pollPrice=null; if(priceCard){ const r=by[priceCard.id]; if(r.a+r.b>0) pollPrice = r.b>r.a ? priceCard.b.eur : priceCard.a.eur; }
+  const total=S.pro?S.votes.length:0;
+  const voters = nInt || Math.max(0,...Object.values(by).map(r=>r.a+r.b));
+  return {by,intent,nInt,adaptWins,origWins,pollPrice,total,voters};
+}
+function money(){
+  const c=num(S.p.cost), price=num(S.p.price), m=S.money;
+  if(c===null||price===null) return null;
+  const ship=num(m.ship)||0, duty=num(m.duty)||0, store=num(m.store)||0, vat=num(m.vat)||0, full=num(m.full), test=num(m.test), sales=num(m.sales);
+  const landed=c+ship+c*duty/100+store;
+  const be=g=>{ const net=g/(1+vat/100), margin=net-landed; const units=margin>0&&full!=null? full/margin:null; const months=units!=null&&sales>0? units/sales:null; return {gross:g,net,margin,units,months}; };
+  const pr=pollRes();
+  return {landed, planned:be(price), poll: pr.pollPrice!=null? be(pr.pollPrice):null, full, test, prot: full!=null&&test!=null? full-test:null, pct: full>0&&test!=null? test/full*100:null};
+}
+function verdict(){
+  const cp=compat(), sat=saturation(), pr=pollRes(), mo=money();
+  const sig={ demand:{label:"Local demand",tag:"Trialability · say vs do"}, compat:{label:"Compatibility",tag:"Rogers"}, market:{label:"Market",tag:"Saturation · inflation"}, money:{label:"Money",tag:"Break-even"} };
+  const voters=pr.voters;
+  if(voters<30){ sig.demand.s="mid"; sig.demand.t=`${voters} of 30 voters needed`; }
+  else { const ok=pr.intent!=null && pr.intent>=S.pass; sig.demand.s=ok?"ok":"bad"; sig.demand.t=`${pr.intent!=null?pr.intent.toFixed(0):0}% want a code vs pass ${S.pass}% · adapted wins ${pr.adaptWins}/${pr.adaptWins+pr.origWins}`; }
+  if(!cp){ sig.compat.s="mid"; sig.compat.t="Run the analysis"; } else { sig.compat.s=cp.score>=60?"ok":cp.score>=40?"mid":"bad"; sig.compat.t=cp.score+"/100"; }
+  const inflHigh=S.m.infl!=null&&S.m.infl>4;
+  if(!sat){ sig.market.s="mid"; sig.market.t="Add competitor number"; } else { sig.market.s=sat.lvl==="High"?"bad":(sat.lvl==="Medium"||inflHigh)?"mid":"ok"; sig.market.t=`Saturation ${sat.lvl}${inflHigh?" · inflation alert":""}`; }
+  const usePoll = mo && mo.poll && voters>=30, mm = mo? (usePoll?mo.poll:mo.planned):null;
+  if(!mm){ sig.money.s="mid"; sig.money.t="Add cost and price"; }
+  else if(mm.margin<=0){ sig.money.s="bad"; sig.money.t=`Unprofitable at the ${usePoll?"poll":"planned"} price`; }
+  else { sig.money.s=mm.months!=null&&mm.months<=18?"ok":"mid"; sig.money.t=`${mm.months!=null?mm.months.toFixed(1)+" months":"margin "+eur(mm.margin)} at ${usePoll?"poll":"planned"} price`; }
+  let word="WAIT", text = S.analyzed ? (S.pro? "Not enough evidence yet: collect at least 30 poll votes." : "Run the photo polls (Pro) to get local evidence — at least 30 votes.") : "Fill in Step 1 and run the analysis.";
+  if(voters>=30 && cp && mo){
+    const demandOK = pr.intent!=null && pr.intent>=S.pass, profit = mm && mm.margin>0;
+    if(!demandOK || !profit || (sat && sat.lvl==="High" && cp.score<40)){
+      word="KILL"; const why=!demandOK?`only ${pr.intent!=null?pr.intent.toFixed(0):0}% want a launch code (pass mark ${S.pass}%)`:!profit?"it is unprofitable at the price locals pick":"the market is saturated and the product clashes with local habits";
+      text=`Stop now: ${why}. Capital protected by testing first: ${eur0(mo.prot)}.`;
+    } else if(pr.origWins>pr.adaptWins && cp.score>=60 && (!sat||sat.lvl!=="High") && (!mo.poll || mo.poll.gross>=mo.planned.gross)){
+      word="GO"; text="Go to a controlled pilot in one city, then scale step by step. Locals prefer the original and the numbers work.";
+    } else {
+      word="PIVOT";
+      const wins = S.polls.filter(p=>p.key!=="intent").map(p=>{ const r=pr.by[p.id]; return r.a+r.b? (r.b>r.a? p.b.lbl : p.a.lbl) : null; }).filter(Boolean);
+      text=`Locals want it — but adapted: ${wins.join(" · ")}. Launch that version as a 2-week pop-up pilot in one city before any larger launch.`;
+    }
+  }
+  return {word,text,sig};
+}
+
+/* =============== RENDER =============== */
+function renderQuote(){
+  const b=$("quoteBox"); if(!b) return;
+  if(QUOTE.text.trim()){ b.className=""; b.innerHTML=`<span style="font-family:var(--serif);font-size:1.2rem;font-style:italic">“${esc(QUOTE.text)}”</span><span class="src">— ${esc(QUOTE.who)} · from our interview</span>`; }
+  else { b.className="qmiss"; b.innerHTML=`<b>From our interview:</b> quote to be added by the team (job, age range).<span class="src">Gen Z angle: young customers try new brands first and share their verdict online within days.</span>`; }
+}
+function renderS2(){
+  const el=$("s2body");
+  if(!S.analyzed){ el.innerHTML=`<div class="empty">The analysis appears here after <b>Run AI analysis</b> in Step 1. <div class="btnrow" style="justify-content:center"><a class="btn small" href="#s1">Go to Step 1</a></div></div>`; return; }
+  const c=S.c||{}, m=S.m, sat=saturation(), cp=compat(), cl=clashes();
+  const nEst=RATINGS.filter(r=>S.ev[r.k]!=="evidence").length;
+  el.innerHTML = `
+    
+    <div class="grid3">
+      <div class="mcard"><span class="tag ink">Market signals</span>
+        <div class="mono" style="margin-top:6px">Inflation · ${esc(c.name||"")}</div><div class="big">${m.infl!=null?m.infl.toFixed(1)+"%":"—"}</div>
+        <div class="src">${m.infl!=null?`<span class="pill live">LIVE</span> World Bank, ${esc(m.inflYear)}`:`<span class="pill ex">UNAVAILABLE</span> live source not reachable`}</div>
+        <div class="mono" style="margin-top:10px">GDP per capita</div><div class="big" style="font-size:1.6rem">${m.gdp!=null?"US$"+int(m.gdp):"—"}</div>
+        <div class="src">${m.gdp!=null?`<span class="pill live">LIVE</span> World Bank, ${esc(m.gdpYear)}`:""}</div></div>
+      <div class="mcard"><span class="tag ink">Currency & people</span>
+        <div class="mono" style="margin-top:6px">€1 =</div><div class="big">${cur()==="EUR"?"€1":rate().toFixed(4)+" "+esc(cur())}</div>
+        <div class="src">${cur()==="EUR"?"Same currency":m.rateLive?`<span class="pill live">LIVE</span> Frankfurter (ECB), ${esc(m.rateDate)}`:`<span class="pill ex">EXAMPLE RATE</span> live source unavailable`}</div>
+        <div class="mono" style="margin-top:10px">Population · language</div><div class="big" style="font-size:1.6rem">${int(c.pop)}</div>
+        <div class="src">${m.popLive?`<span class="pill live">LIVE</span> REST Countries`:`<span class="pill ex">EXAMPLE</span> approx.`} · polls in ${esc(LANG_NAME[lang()]||"English")}</div></div>
+      <div class="mcard"><span class="tag ink">Competition & saturation</span>
+        <div class="field" style="margin-top:8px"><label class="f" for="cNum">Local competitors</label><input type="number" id="cNum" min="0" step="1" value="${esc(m.comp)}"></div>
+        <div class="field"><label class="f" for="cSrc">Source</label><input type="text" id="cSrc" maxlength="120" value="${esc(m.compSrc)}" placeholder="e.g. IBISWorld, 2024"></div>
+        <div class="field"><label class="f" for="cTrend">Trend</label><select id="cTrend"><option value="opening"${m.trend==="opening"?" selected":""}>Opening</option><option value="stable"${m.trend==="stable"?" selected":""}>Stable</option><option value="closing"${m.trend==="closing"?" selected":""}>Closing</option></select></div>
+        <div class="mono">Saturation: <b>${sat?`${sat.lvl} (${sat.per.toFixed(0)} per 100k)`:"— add a number"}</b></div>
+        </div>
+    </div>
+    ${m.infl!=null? (m.infl>4?`<div class="alert"><b>Inflation alert:</b> ${m.infl.toFixed(1)}% — the planned price is riskier.</div>`:""):""}
+    <div style="margin-top:16px"><h4 class="display" style="font-size:1.6rem;margin:6px 0 2px">Habit-clash check</h4>
+    
+    ${RATINGS.map(r=>`<div class="rate ${cl.some(x=>x.r.k===r.k)?"clash":""}"><div class="q">${esc(r.q)} ${cl.some(x=>x.r.k===r.k)?'<span class="tag pink">Clash → poll</span>':""}</div><div class="ends"><span>1 · ${esc(r.lo)}</span><span>5 · ${esc(r.hi)}</span></div>
+      <div class="scale" role="group" aria-label="${esc(r.q)}">${[1,2,3,4,5].map(n=>`<button type="button" data-k="${r.k}" data-v="${n}" aria-pressed="${S.r[r.k]===n}">${n}</button>`).join("")}</div>
+      <div class="evtoggle" role="group" aria-label="Based on">${["estimate","assumption","evidence"].map(e=>`<button type="button" data-ek="${r.k}" data-ev="${e}" aria-pressed="${S.ev[r.k]===e}">${e==="estimate"?"AI estimate":e==="assumption"?"Our assumption":"Evidence"}</button>`).join("")}</div></div>`).join("")}
+    <div class="grid2" style="align-items:center"><div><div class="mono">Compatibility score</div><div class="big-num">${cp?cp.score+"/100":"—"}</div></div><div><div class="meter"><i style="width:${cp?cp.score:0}%"></i></div></div></div>
+    ${cl.length?`<div class="alert"><b>Clashes with local habits:</b> ${cl.map(x=>`${esc(x.r.q)} (${x.v}/5)`).join(" · ")}. These become the first photo polls in Step 4.</div>`:""}
+    ${nEst>=3?`<div class="alert"><b>Mostly guesses so far.</b> Let locals vote before you scale.</div>`:""}
+    </div>`;
+}
+function renderS3(){
+  const el=$("s3body");
+  if(!S.v.length){ el.innerHTML=`<div class="empty">Variants appear after <b>Run AI analysis</b>.<div class="btnrow" style="justify-content:center"><a class="btn small" href="#s1">Go to Step 1</a></div></div>`; return; }
+  el.innerHTML = `<div class="grid3">${S.v.map((v,i)=>`<div class="vcard"><div class="vid">${v.id}</div>
+    <label class="f" for="vn${i}">Name</label><input type="text" id="vn${i}" data-vi="${i}" data-f="name" value="${esc(v.name)}" maxlength="80">
+    <label class="f" for="vp${i}">Promise</label><input type="text" id="vp${i}" data-vi="${i}" data-f="promise" value="${esc(v.promise)}" maxlength="120">
+    <label class="f" for="vr${i}">Price (€)</label><input type="number" id="vr${i}" data-vi="${i}" data-f="price" value="${v.price}" min="0" step="0.1">
+    <div class="mono">= ${local(v.price)} · ${esc(v.occasion)}</div></div>`).join("")}</div>
+`;
+}
+function renderS4(){
+  const el=$("s4body"), wrap=$("lockWrap");
+  const old=wrap.querySelector(".lockveil"); if(old) old.remove();
+  if(!S.polls.length){ el.innerHTML=`<div class="empty">Photo polls are generated from the habit clashes after <b>Run AI analysis</b>.</div>`; return; }
+  const pr=pollRes(), cities=CITIES[S.c&&S.c.iso]||["City 1","City 2","City 3"];
+  el.innerHTML = `
+    <div class="grid2" style="margin-bottom:12px">
+      <div><div class="field"><label class="f" for="passMark">Pass mark — set BEFORE posting: at least __% must claim a launch discount code</label><input type="number" id="passMark" min="1" max="100" step="1" value="${S.pass}"></div>
+      ${S.passAtFirst!=null && S.pass!==S.passAtFirst?`<div class="alert"><b>Pass mark changed after seeing results</b> (was ${S.passAtFirst}%). That breaks the test.</div>`:""}</div>
+      <div><div class="mono">Votes collected</div><div class="big-num">${pr.voters} voters · ${pr.total} taps</div>
+        <div class="mono" style="margin-top:8px">Purchase intent (discount code)</div><div class="big-num" style="color:${pr.intent!=null&&pr.intent>=S.pass?"var(--go)":"var(--kill)"}">${pr.intent!=null?pr.intent.toFixed(0)+"%":"—"}</div>
+        <div class="btnrow"><button class="btn small cobalt" id="openVote">Open voting link (one-tap)</button><button class="btn small ghost" id="copyLink">Copy voting link</button></div></div>
+    </div>
+    <p class="note">Auto-translated to ${esc(LANG_NAME[lang()]||"English")}.</p>
+    ${adsMock(pr)}
+    <div class="polls">${S.polls.map(p=>{ const r=pr.by[p.id], n=r.a+r.b, pa=n?r.a/n*100:0, pb=n?r.b/n*100:0;
+      const brk = n? Object.keys(r.city).map(cn=>{ const x=r.city[cn],t=x.a+x.b; return `${esc(cn)} ${t?Math.round(x.b/t*100):0}%`; }).join(" · ") : "";
+      const brkA = n? Object.keys(r.age).sort().map(ag=>{ const x=r.age[ag],t=x.a+x.b; return `${esc(ag)}: ${t?Math.round(x.b/t*100):0}%`; }).join(" · ") : "";
+      const isI = p.key==="intent";
+      return `<article class="poll"><div class="ph"><span class="mono">${esc(p.id)} · ${esc(p.topic)}</span></div>
+        <div class="q">${esc(p.q)}</div>${lang()!=="en"?`<div class="orig">EN: ${esc(p.en)}</div>`:""}
+        <div class="pair">${["a","b"].map(s=>{ const o=p[s]; const w=n&&((s==="b"&&r.b>r.a)||(s==="a"&&r.a>=r.b));
+          return `<div class="opt ${w?"win":""}">${isI?`<div class="img" style="font-family:var(--display);font-size:2.2rem;background:${s==="a"?"var(--pink)":"#fff"}">${s==="a"?"YES":"NO"}</div>`:`<div class="img">${optImg(Object.assign({},o.img))}<span class="badge">${esc(o.lbl)}</span></div>`}
+          <div class="lbl">${esc(o.lbl)}</div><div class="pct">${n?(s==="a"?pa:pb).toFixed(0)+"%":"—"}</div></div>`; }).join("")}</div>
+        ${n?`<div class="pf brk"><span><b>${isI?"“Yes”":"Option 2"} by city:</b> ${brk}</span><span><b>by age:</b> ${brkA}</span></div>`:""}
+        <div class="pf" style="display:block;background:var(--bg)"><span class="mono">Caption</span><div style="white-space:pre-line;font-size:.92rem;margin-top:4px">${esc(caption(p))}</div></div>
+        <div class="pf"><button class="btn small" data-exp="${esc(p.id)}">Story poll PNG</button><button class="btn small ghost" data-cap="${esc(p.id)}">Copy caption</button><button class="btn small ghost" data-ig="${esc(p.id)}">Add Instagram results</button></div>
+        <div data-igbox="${esc(p.id)}" hidden class="pf"><input type="number" min="0" placeholder="Votes option 1" aria-label="Votes option 1" style="flex:1 1 120px"><input type="number" min="0" placeholder="Votes option 2" aria-label="Votes option 2" style="flex:1 1 120px"><button class="btn small" data-igok="${esc(p.id)}">Add</button></div>
+      </article>`; }).join("")}</div>
+`;
+  if(!S.pro){
+    const v=document.createElement("div"); v.className="lockveil";
+    v.innerHTML=`<div class="box"><span class="tag pro">PRO</span><h4 class="display" style="font-size:2rem;margin:8px 0">Unlock photo polls</h4><p>${S.polls.length} ready-to-post this-or-that cards in ${esc(LANG_NAME[lang()]||"English")}, story exports, a one-tap voting link and results by city and age.</p><div class="btnrow" style="justify-content:center"><button class="btn" data-plan="pro">Go Pro · €10/month</button></div><p class="note">Demo checkout — no payment taken.</p></div>`;
+    wrap.appendChild(v);
+  }
+}
+function renderS5(){
+  const el=$("s5body");
+  if(!S.analyzed){ el.innerHTML=`<div class="empty">The cost analysis appears after <b>Run AI analysis</b>.</div>`; return; }
+  const mo=money(), f=(id,key,lbl,step)=>`<div class="field"><label class="f" for="${id}">${lbl} ${S.est[key]?'<span class="pill est">ESTIMATE</span>':""}</label><input type="number" id="${id}" data-m="${key}" min="0" step="${step}" value="${esc(S.money[key])}"></div>`;
+  let table="";
+  if(mo){
+    const row=(l,b)=>b?`<tr><td><b>${l}</b></td><td>${eur(b.gross)} <span class="note">(${local(b.gross)})</span></td><td>${eur(b.net)}</td><td>${b.margin>0?eur(b.margin):`<b class="bad">${eur(b.margin)}</b>`}</td><td>${b.margin<=0?'<b class="bad">Not profitable</b>':(b.units!=null?int(b.units)+" units"+(b.months!=null?` · <b>${b.months.toFixed(1)} months</b>`:""):"—")}</td></tr>`:"";
+    let d=""; if(mo.poll&&mo.planned.months!=null&&mo.poll.months!=null&&Math.abs(mo.poll.gross-mo.planned.gross)>0.001) d=`<div class="alert"><b>Gen Z reality check:</b> at the price locals picked in the polls, break-even moves from <b>${mo.planned.months.toFixed(1)}</b> to <b>${mo.poll.months.toFixed(1)} months</b>.</div>`; else if(mo.poll&&mo.poll.margin<=0) d=`<div class="alert"><b>Gen Z reality check:</b> unprofitable at the price locals picked.</div>`;
+    table=`<div class="grid3" style="margin:6px 0 14px"><div><div class="mono">Landed cost / unit</div><div class="big-num">${eur(mo.landed)}</div><p class="note">cost + shipping + duty + storage & last mile</p></div>
+      <div><div class="mono">Full launch vs cheap test</div><div class="big-num">${eur0(mo.full)} / ${eur0(mo.test)}</div><p class="note">${mo.pct!=null?`Testing first risks ${mo.pct.toFixed(1)}% of the launch money.`:""}</p></div>
+      <div><div class="mono">Capital protected</div><div class="big-num">${eur0(mo.prot)}</div><p class="note">if the polls say KILL</p></div></div>
+      <div class="scroll"><table class="t"><tr><th>Scenario</th><th>Price incl. tax</th><th>Net of VAT/GST</th><th>Margin / unit</th><th>Break-even</th></tr>${row("Planned price",mo.planned)}${mo.poll?row("Price locals picked",mo.poll):`<tr><td colspan="5" class="note">The poll-price scenario appears when the price poll has votes (Pro).</td></tr>`}</table></div>${d}`;
+  }
+  el.innerHTML = `<div class="grid3">${f("mShip","ship","Shipping per unit (€)","0.01")}${f("mDuty","duty","Import duty (% of cost)","0.1")}${f("mStore","store","Storage + last mile / unit (€)","0.01")}${f("mVat","vat","Local VAT / GST (%)","0.1")}${f("mFull","full","Full launch cost (€)","100")}${f("mTest","test","Cheap test cost (€)","10")}${f("mSales","sales","Expected sales (units/month)","10")}</div>
+${table}`;
+}
+function renderVerdict(){
+  const v=verdict(), b=$("verdict");
+  b.className="verdict "+v.word; $("vWord").textContent=v.word; $("vText").textContent=v.text;
+  $("vSignals").innerHTML=Object.values(v.sig).map(s=>`<div class="sig"><b>${esc(s.label)}</b><span class="${s.s}">${s.s==="ok"?"✓":s.s==="bad"?"✕":"•"} ${esc(s.t)}</span></div>`).join("");
+  const pr=pollRes(), mo=money();
+  [S.p.name&&S.analyzed, compat(), S.v.length, pr.voters>=30, mo&&mo.planned.months!=null, v.word!=="WAIT"].forEach((d,i)=>$("r"+(i+1)).classList.toggle("done",!!d));
+  $("planBadge").textContent = S.pro? "PRO" : "FREE"; $("planBadge").style.background = S.pro? "var(--orange)" : "#fff";
+  $("demoFlag").hidden=!S.demo;
+}
+function renderAll(){ renderS2(); renderS3(); renderS4(); renderS5(); renderVerdict(); }
+
+/* =============== FORM =============== */
+const PF={pName:"name",pCat:"cat",pHome:"home",pTarget:"target",pCost:"cost",pPrice:"price",pSold:"sold",pAud:"aud"};
+function fillForm(){ for(const id in PF) $(id).value=S.p[PF[id]]; }
+function validate(){
+  let ok=true, first=null;
+  document.querySelectorAll("#s1 .err").forEach(e=>e.textContent=""); document.querySelectorAll("#s1 .invalid").forEach(e=>e.classList.remove("invalid"));
+  const fail=(id,msg)=>{ ok=false; const el=$(id); el.classList.add("invalid"); const er=el.parentElement.querySelector(".err"); if(er) er.textContent=msg; first=first||el; };
+  [["pName","Give the product a name."],["pCat","Add a category."],["pHome","Type the home country."],["pTarget","Type the target country."],["pSold","Describe how it's sold at home."],["pAud","Who is the target audience?"]].forEach(([id,m])=>{ if(!$(id).value.trim()) fail(id,m); });
+  const c=num($("pCost").value), p=num($("pPrice").value);
+  if(c===null||c<0) fail("pCost","Enter a unit cost of 0 or more.");
+  if(p===null||p<=0) fail("pPrice","Enter a price above 0.");
+  if($("pHome").value.trim() && $("pHome").value.trim().toLowerCase()===$("pTarget").value.trim().toLowerCase()) fail("pTarget","The target must be a different country.");
+  if(first) first.focus();
+  return ok;
+}
+
+/* =============== ACTIONS =============== */
+let running=false;
+async function analyze(fromDemo){
+  if(running) return;
+  if(!fromDemo && !validate()) return;
+  if(!fromDemo){ for(const id in PF) S.p[PF[id]]=$(id).value.trim(); S.demo=false; S.v=[]; S.polls=[]; S.votes=[]; S.passAtFirst=null; }
+  running=true;
+  const steps=["Finding the country & language","Reading live market data","Checking habit fit (Rogers)","Generating positioning variants (4Ps)","Building & translating photo polls","Estimating costs, taxes & break-even"];
+  $("waitSteps").innerHTML=steps.map((s,i)=>`<li id="ws${i}">${s}</li>`).join(""); $("waitBar").style.width="0%"; $("waitDone").disabled=true;
+  renderReads(); readI=0; $("wait").classList.add("on"); document.body.style.overflow="hidden"; $("waitTitle").focus?.();
+  clearInterval(readTimer); readTimer=setInterval(()=>goRead(readI+1), 5000);
+  let done=0; const mark=n=>{ done=n; for(let i=0;i<steps.length;i++){ const li=$("ws"+i); li.className = i<n?"done":i===n?"doing":""; } $("waitBar").style.width=(n/steps.length*100)+"%"; };
+  mark(0);
+  const minTime = new Promise(r=>setTimeout(r, reduce()?600:5200));
+  try{ await runEngine(n=>mark(n)); }catch(e){ mark(steps.length); }
+  S.analyzed=true; save();
+  await minTime; mark(steps.length);
+  $("waitDone").disabled=false; $("waitDone").focus();
+  running=false;
+}
+function closeWait(){ clearInterval(readTimer); $("wait").classList.remove("on"); document.body.style.overflow=""; renderAll(); $("s2").scrollIntoView({behavior:reduce()?"auto":"smooth"}); toast("Analysis ready."); }
+function loadDemo(){
+  S=blank(); S.demo=true;
+  S.p={name:"Sweet iced coffee",cat:"Coffee & beverages",home:"United States",target:"Australia",cost:"1.50",price:"6.50",sold:"Sweet coffee for busy people on the go.",aud:"Gen Z / university students"};
+  S.m.comp="26913"; S.m.compSrc="IBISWorld, Cafes and Coffee Shops in Australia, 2024"; S.m.trend="opening";
+  S.r={taste:2,price:2,occasion:3,channel:4,alts:2};
+  S.ev={taste:"assumption",price:"evidence",occasion:"estimate",channel:"estimate",alts:"evidence"};
+  S.money={ship:"0.40",duty:"5",store:"0.30",vat:"10",full:"250000",test:"1500",sales:"6000"}; S.est={ship:true,duty:true,store:true,full:true,test:true,sales:true};
+  S.pass=35; S.passAtFirst=35;
+  fillForm();
+  analyze(true).then(()=>{
+    S.c=S.c||lookup("australia"); S.v=genVariants(); S.v[1].name="Iced coffee as an afternoon dessert treat, less sweet"; S.v[2].name="Small student cold brew, low sugar";
+    S.polls=genPolls(); demoVotes(); save();
+  });
+}
+function demoVotes(){
+  // 120 fictional voters across 3 cities and 3 age groups (example data)
+  const R=rng(42), cities=CITIES.AUS;
+  const pB={version:.68,price:.61,occasion:.57,pack:.64,name:.55,size:.6,intent:.42}; // share choosing option 2 ("b"); intent uses "a"=yes
+  const cityAdj={Sydney:0,Melbourne:.07,Brisbane:-.05}, ageAdj={"16–19":.04,"20–24":0,"25–29":-.04};
+  S.votes=[];
+  for(let i=0;i<120;i++){
+    const city=cities[i%3], age=AGES[Math.floor(R()*3)];
+    S.polls.forEach(p=>{
+      if(p.key==="intent"){ const y=R()<pB.intent+ageAdj[age]*.5; S.votes.push({p:p.id,c:y?"a":"b",city,age,demo:true}); }
+      else { const pb=(pB[p.key]||.5)+cityAdj[city]+ageAdj[age]; S.votes.push({p:p.id,c:R()<pb?"b":"a",city,age,demo:true}); }
+    });
+  }
+}
+/* ---------- voting link view ---------- */
+let vState=null;
+function openVote(){
+  if(!S.polls.length) return;
+  vState={i:-1,city:null,age:null,picks:[]};
+  $("voteView").classList.add("on"); document.body.style.overflow="hidden"; renderVote();
+}
+function renderVote(){
+  const el=$("voteInner"), cities=CITIES[S.c&&S.c.iso]||["City 1","City 2","City 3"];
+  if(vState.i===-1){
+    el.innerHTML=`<span class="logo" style="font-size:1.5rem">LocalFit</span><h2 class="display" id="voteQ" style="font-size:clamp(2.2rem,9vw,3.4rem);margin:12px 0">${esc(T("tap"))}</h2>
+      <p>${S.polls.length} quick photo choices · no account · anonymous.</p>
+      <div class="mono" style="margin:12px 0 6px">City</div><div class="chips" id="vCity">${cities.map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${vState.city===c}">${esc(c)}</button>`).join("")}</div>
+      <div class="mono" style="margin:12px 0 6px">Age</div><div class="chips" id="vAge">${AGES.map(a=>`<button type="button" data-a="${a}" aria-pressed="${vState.age===a}">${a}</button>`).join("")}</div>
+      <div class="err" id="vErr"></div>
+      <div class="btnrow"><button class="btn" id="vStart">Start ↗</button><button class="btn ghost" id="vClose">Close</button></div>`;
+    return;
+  }
+  if(vState.i>=S.polls.length){
+    el.innerHTML=`<h2 class="display" id="voteQ" style="font-size:3rem;margin:20px 0">Thanks!</h2><p>Your taps are in. Pass the phone to the next person, or close.</p><div class="btnrow"><button class="btn" id="vAgain">Next person</button><button class="btn ghost" id="vClose">Close</button></div>`; return;
+  }
+  const p=S.polls[vState.i], isI=p.key==="intent";
+  el.innerHTML=`<div class="mono">${vState.i+1} / ${S.polls.length}</div><div class="prog"><i style="width:${vState.i/S.polls.length*100}%"></i></div>
+    <h2 class="display" id="voteQ" style="font-size:clamp(2rem,8vw,3rem);margin:6px 0 14px">${esc(p.q)}</h2>
+    <div class="pair" style="border:2px solid var(--ink)">${["a","b"].map(s=>`<button type="button" class="opt" data-pick="${s}" style="border:0;${s==="a"?"border-right:2px solid var(--ink)":""}">${isI?`<div class="img" style="font-family:var(--display);font-size:2.4rem;background:${s==="a"?"var(--pink)":"#fff"}">${s==="a"?"YES":"NO"}</div>`:`<div class="img">${optImg(Object.assign({},p[s].img))}</div>`}<div class="lbl">${esc(p[s].lbl)}</div></button>`).join("")}</div>
+    <div class="btnrow"><button class="btn small ghost" id="vClose">Close</button></div>`;
+}
+function closeVote(){ $("voteView").classList.remove("on"); document.body.style.overflow=""; renderAll(); }
+/* ---------- export story PNG ---------- */
+function svgToImg(svg){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg); }); }
+function srcToImg(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=src; }); }
+async function exportStory(id){
+  const p=S.polls.find(x=>x.id===id); if(!p) return;
+  const cv=document.createElement("canvas"); cv.width=1080; cv.height=1920; const g=cv.getContext("2d");
+  g.fillStyle="#FADCEB"; g.fillRect(0,0,1080,1920);
+  g.fillStyle="#111"; g.font="bold 44px monospace"; g.fillText("LOCALFIT · "+p.topic.toUpperCase(),70,130);
+  g.font="900 96px Anton, Impact, sans-serif"; wrapText(g,p.q.toUpperCase(),70,300,940,104);
+  const isI=p.key==="intent";
+  for(const [k,x] of [["a",70],["b",560]]){
+    g.fillStyle="#fff"; g.fillRect(x,620,450,450); g.lineWidth=8; g.strokeStyle="#111"; g.strokeRect(x,620,450,450);
+    try{
+      if(isI){ g.fillStyle=k==="a"?"#F262B5":"#fff"; g.fillRect(x+4,624,442,442); g.fillStyle="#111"; g.font="900 120px Anton, Impact, sans-serif"; g.textAlign="center"; g.fillText(k==="a"?"YES":"NO",x+225,890); g.textAlign="left"; }
+      else if(S.photo){ const im=await srcToImg(S.photo); g.drawImage(im,x+4,624,442,442); }
+      else { const im=await svgToImg(mock(p[k].img||{})); g.drawImage(im,x+4,624,442,442); }
+    }catch(e){}
+    g.fillStyle="#111"; g.font="bold 40px sans-serif"; wrapText(g,p[k].lbl,x,1130,450,46);
+  }
+  g.fillStyle="#fff"; g.fillRect(70,1360,940,170); g.strokeRect(70,1360,940,170); g.fillStyle="#111"; g.font="bold 46px monospace"; g.textAlign="center"; g.fillText("👆 "+T("tap").toUpperCase(),540,1462); g.textAlign="left";
+  g.font="bold 34px monospace"; g.fillText("Add the story poll sticker here",70,1640);
+  const url=cv.toDataURL("image/png"), a=document.createElement("a"); a.href=url; a.download=`localfit-${id}-${lang()}.png`;
+  document.body.appendChild(a); a.click(); a.remove();
+  toast("Story poll PNG created (1080×1920).");
+}
+function wrapText(g,t,x,y,w,lh){ const words=String(t).split(" "); let line=""; for(const wd of words){ const test=line?line+" "+wd:wd; if(g.measureText(test).width>w && line){ g.fillText(line,x,y); y+=lh; line=wd; } else line=test; } if(line) g.fillText(line,x,y); }
+function report(){
+  const v=verdict(), cp=compat(), sat=saturation(), pr=pollRes(), mo=money();
+  return [`LOCALFIT LAB — VERDICT REPORT`,`${S.p.name} · ${S.p.home} → ${S.p.target}`,`VERDICT: ${v.word} — ${v.text}`,``,
+    `Compatibility (Rogers): ${cp?cp.score+"/100":"n/a"} · clashes: ${clashes().map(x=>x.r.q).join("; ")||"none"}`,
+    `Market: saturation ${sat?sat.lvl:"n/a"} · inflation ${S.m.infl!=null?S.m.infl.toFixed(1)+"% (World Bank "+S.m.inflYear+")":"n/a"}`,
+    `Polls: ${pr.voters} voters · purchase intent ${pr.intent!=null?pr.intent.toFixed(0)+"%":"n/a"} (pass ${S.pass}%) · adapted option won ${pr.adaptWins} of ${pr.adaptWins+pr.origWins}`,
+    mo?`Break-even: planned ${mo.planned.months!=null?mo.planned.months.toFixed(1)+" months":"n/a"} · poll price ${mo.poll&&mo.poll.months!=null?mo.poll.months.toFixed(1)+" months":"n/a"} · capital protected ${eur0(mo.prot)}`:"",
+    S.demo?"(Demo — example data)":"","Prototype-stage decision, not proof of market demand."].filter(Boolean).join("\n");
+}
+async function copyText(t,msg){ try{ await navigator.clipboard.writeText(t); toast(msg); }catch(e){ window.prompt ? null : null; toast("Clipboard blocked — select and copy manually."); const ta=document.createElement("textarea"); ta.value=t; ta.style.cssText="position:fixed;left:16px;right:16px;bottom:70px;height:160px;z-index:300"; document.body.appendChild(ta); ta.select(); setTimeout(()=>ta.remove(),15000); } }
+/* ---------- checkout ---------- */
+let coPlan="pro";
+function openCheckout(plan){
+  if(plan==="free"){ toast(S.pro?"You're on Pro — reset to go back to Free.":"You're on the Free plan."); return; }
+  coPlan=plan; $("coPlan").textContent=plan==="team"?"Team":"Pro"; $("coName").textContent=(plan==="team"?"Team":"Pro")+" · monthly"; $("coPrice").textContent=plan==="team"?"€25.00 / month":"€10.00 / month";
+  $("coPayAmt").textContent=plan==="team"?"€25.00":"€10.00"; $("coErr").textContent=""; $("coTerms").checked=false; $("checkout").classList.add("on"); $("coTerms").focus();
+}
+
+/* =============== EVENTS =============== */
+for(const id in PF) $(id).addEventListener("input",()=>$(id).classList.remove("invalid"));
+$("pPhoto").addEventListener("change",e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; if(!/^image\//.test(f.type)){ toast("Please choose an image."); return; }
+  const rd=new FileReader(); rd.onload=()=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement("canvas"), s=Math.min(1,480/Math.max(im.width,im.height)); c.width=im.width*s; c.height=im.height*s; c.getContext("2d").drawImage(im,0,0,c.width,c.height); S.photo=c.toDataURL("image/jpeg",.8); save(); renderS4(); toast("Photo added — polls now use it."); }; im.src=rd.result; }; rd.readAsDataURL(f); });
+$("analyze").addEventListener("click",()=>analyze(false));
+$("loadDemo").addEventListener("click",loadDemo);
+$("waitDone").addEventListener("click",closeWait);
+$("rPrev").addEventListener("click",()=>goRead(readI-1)); $("rNext").addEventListener("click",()=>goRead(readI+1));
+$("reads").addEventListener("keydown",e=>{ if(e.key==="ArrowRight") goRead(readI+1); if(e.key==="ArrowLeft") goRead(readI-1); });
+$("resetAll").addEventListener("click",()=>{ $("confirmModal").classList.add("on"); $("cmNo").focus(); });
+$("cmNo").addEventListener("click",()=>$("confirmModal").classList.remove("on"));
+$("cmYes").addEventListener("click",()=>{ $("confirmModal").classList.remove("on"); S=blank(); try{localStorage.removeItem(LS);}catch(e){} fillForm(); $("pPhoto").value=""; renderAll(); toast("Everything reset."); });
+$("copyReport").addEventListener("click",()=>copyText(report(),"Verdict report copied."));
+$("coCancel").addEventListener("click",()=>$("checkout").classList.remove("on"));
+$("coPay").addEventListener("click",async()=>{ if(!$("coTerms").checked){ $("coErr").textContent="Please accept the terms."; return; } const bt=$("coPay"); if(bt.disabled) return; bt.disabled=true; bt.textContent="Processing…"; await new Promise(r=>setTimeout(r,reduce()?100:1200)); bt.disabled=false; bt.innerHTML='Pay <span id="coPayAmt">'+(coPlan==="team"?"€25.00":"€10.00")+'</span>'; S.pro=true; save(); $("checkout").classList.remove("on"); renderAll(); toast(`Payment approved (test mode) — welcome to ${coPlan==="team"?"Team":"Pro"}.`); $("s4").scrollIntoView({behavior:reduce()?"auto":"smooth"}); });
+document.addEventListener("click",e=>{
+  const pl=e.target.closest("[data-plan]"); if(pl){ openCheckout(pl.dataset.plan); return; }
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.k){ S.r[b.dataset.k]=+b.dataset.v; save(); renderAll(); return; }
+  if(b.dataset.ek){ S.ev[b.dataset.ek]=b.dataset.ev; save(); renderAll(); return; }
+  if(b.dataset.exp){ exportStory(b.dataset.exp); return; }
+  if(b.dataset.cap){ const p=S.polls.find(x=>x.id===b.dataset.cap); copyText(caption(p),"Caption copied."); return; }
+  if(b.dataset.ig){ const box=document.querySelector(`[data-igbox="${b.dataset.ig}"]`); box.hidden=!box.hidden; if(!box.hidden) box.querySelector("input").focus(); return; }
+  if(b.dataset.igok){ const box=document.querySelector(`[data-igbox="${b.dataset.igok}"]`), ins=box.querySelectorAll("input"); const a=Math.floor(num(ins[0].value)||0), c=Math.floor(num(ins[1].value)||0);
+    if(a<0||c<0||a+c===0||a+c>10000){ toast("Enter vote counts between 0 and 10,000."); return; }
+    for(let i=0;i<a;i++) S.votes.push({p:b.dataset.igok,c:"a",city:"Instagram",age:"n/a"}); for(let i=0;i<c;i++) S.votes.push({p:b.dataset.igok,c:"b",city:"Instagram",age:"n/a"});
+    if(S.passAtFirst==null) S.passAtFirst=S.pass; save(); renderAll(); toast(`${a+c} Instagram votes added.`); return; }
+  if(b.id==="openVote"){ openVote(); return; }
+  if(b.id==="copyLink"){ copyText(location.href.split("#")[0]+"#vote","Voting link copied — open it on any phone."); return; }
+  // vote view
+  if(b.dataset.c){ vState.city=b.dataset.c; renderVote(); return; }
+  if(b.dataset.a!==undefined && b.closest("#vAge")){ vState.age=b.dataset.a; renderVote(); return; }
+  if(b.id==="vStart"){ if(!vState.city||!vState.age){ $("vErr").textContent="Pick your city and age."; return; } vState.i=0; renderVote(); return; }
+  if(b.dataset.pick){ const p=S.polls[vState.i]; S.votes.push({p:p.id,c:b.dataset.pick,city:vState.city,age:vState.age}); if(S.passAtFirst==null) S.passAtFirst=S.pass; vState.i++; save(); renderVote(); return; }
+  if(b.id==="vAgain"){ vState={i:-1,city:null,age:null}; renderVote(); return; }
+  if(b.id==="vClose"){ closeVote(); return; }
+});
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.id==="cNum"){ S.m.comp=t.value; save(); renderVerdict(); return; }
+  if(t.id==="cSrc"){ S.m.compSrc=t.value; save(); return; }
+  if(t.id==="passMark"){ let v=num(t.value); if(v===null) return; S.pass=Math.min(100,Math.max(1,Math.round(v))); save(); renderVerdict(); return; }
+  if(t.dataset.m){ S.money[t.dataset.m]=t.value; S.est[t.dataset.m]=false; save(); renderVerdict(); return; }
+  if(t.dataset.vi!=null){ const v=S.v[+t.dataset.vi]; if(t.dataset.f==="price"){ const n=num(t.value); if(n!==null&&n>=0) v.price=n; } else v[t.dataset.f]=t.value; save(); renderVerdict(); return; }
+});
+document.addEventListener("change",e=>{ const t=e.target; if(t.id==="cTrend"){ S.m.trend=t.value; save(); } if(["cNum","passMark","cTrend"].includes(t.id)||t.dataset.m||t.dataset.vi!=null) renderAll(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ $("confirmModal").classList.remove("on"); $("checkout").classList.remove("on"); if($("voteView").classList.contains("on")) closeVote(); } });
+const nav=$("nav"), mb=$("menuBtn");
+mb.addEventListener("click",()=>{ const o=nav.classList.toggle("open"); mb.setAttribute("aria-expanded",o); });
+nav.addEventListener("click",()=>{ nav.classList.remove("open"); mb.setAttribute("aria-expanded",false); });
+if("IntersectionObserver" in window){ const io=new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting) document.querySelectorAll("nav.main a").forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+en.target.id)); }),{rootMargin:"-40% 0px -55% 0px"}); ["app","how","pricing"].forEach(id=>io.observe($(id))); }
+
+/* =============== START =============== */
+fillForm(); renderQuote(); renderAll();
+if(location.hash==="#vote" && S.polls.length){ openVote(); }
+else if(location.hash==="#vote"){ toast("No polls on this device yet — run the analysis or load the demo first."); }
+}
+</script>
+</body>
+</html>
