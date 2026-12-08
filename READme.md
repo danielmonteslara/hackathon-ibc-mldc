@@ -8,7 +8,7 @@ Companies launch products in new countries at full scale before testing local ha
 - Main feature:
 - Second feature:
 ## Live link
-[[https://dainty-mermaid-44ca00.netlify.app](https://storied-zuccutto-0bf3ca.netlify.app)](https://mellifluous-blancmange-718a98.netlify.app/#app)
+https://mellifluous-blancmange-718a98.netlify.app
 ## Built with
 Gemini API, Claude Code
 ## Team
