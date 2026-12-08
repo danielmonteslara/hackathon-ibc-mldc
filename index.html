@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LocalFit Lab</title>
+<meta name="claude:search" content="A market fit test app for companies expanding to a new country. Users enter a product, rate habit clashes, generate three positioning variants, collect Gen Z tester answers and see a GO, PIVOT or KILL verdict with break-even maths. Bold editorial design with cobalt, pink and orange colour blocks, similar to a product validation or market research tool.">
+
+<meta name="description" content="Test cheaply whether your product fits a new country's habits before a full launch. MNG304 hackathon app, challenge I4.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,500&family=Permanent+Marker&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --bg:#F6F6F3; --ink:#111111; --cobalt:#003BFF; --pink:#F262B5; --orange:#FF5400; --blush:#FADCEB;
+  --go:#00A86B; --pivot:#FFC400; --kill:#E5322D; --muted:#5d5d5d; --line:#111111; --card:#ffffff;
+  --display:"Anton","Oswald","Impact","Arial Narrow Bold",sans-serif;
+  --serif:"Cormorant Garamond","Playfair Display",Georgia,serif;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --script:"Permanent Marker","Segoe Print","Bradley Hand",cursive;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;overflow-x:hidden}
+a{color:var(--cobalt)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;font-size:.75rem}
+.serif{font-family:var(--serif);font-weight:300;font-style:italic;text-transform:none;letter-spacing:0}
+h1,h2,h3{margin:0;line-height:.95}
+.display{font-family:var(--display);text-transform:uppercase;letter-spacing:.005em;font-weight:400}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ============ HEADER ============ */
+header.top{position:sticky;top:0;z-index:50;background:rgba(246,246,243,.92);backdrop-filter:blur(8px);border-bottom:2px solid var(--ink)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
+.logo{font-family:var(--script);color:var(--cobalt);font-size:1.7rem;text-decoration:none;transform:rotate(-3deg);display:inline-block;white-space:nowrap}
+nav.main{display:flex;gap:4px;background:#fff;border:2px solid var(--ink);padding:4px}
+nav.main a{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-decoration:none;color:var(--ink);padding:8px 10px;position:relative}
+nav.main a::after{content:"";position:absolute;left:10px;right:10px;bottom:4px;height:2px;background:var(--cobalt);transform:scaleX(0);transform-origin:left;transition:transform .25s}
+nav.main a:hover::after,nav.main a.active::after{transform:scaleX(1)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border:2px solid var(--ink);border-radius:2px;background:var(--pink);color:var(--ink);font-family:var(--mono);font-weight:700;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;text-decoration:none;box-shadow:4px 4px 0 var(--ink);transition:transform .12s, box-shadow .12s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.cobalt{background:var(--cobalt);color:#fff}
+.btn.ghost{background:#fff}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.small{min-height:40px;padding:8px 12px;font-size:.72rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:2px 2px 0 var(--ink)}
+.menu-btn{display:none}
+@media (max-width:860px){
+  nav.main{display:none;position:absolute;top:64px;left:12px;right:12px;flex-direction:column}
+  nav.main.open{display:flex}
+  nav.main a{padding:14px}
+  .menu-btn{display:inline-flex}
+  .top .run{display:none}
+}
+
+/* ============ HERO ============ */
+.hero{position:relative;padding:clamp(48px,9vw,110px) 0 clamp(40px,6vw,70px);text-align:center;overflow:hidden}
+.hero h1{font-size:clamp(3.2rem,12vw,9.5rem);line-height:.88}
+.hero h1 .serif{display:block;font-size:.55em;color:var(--cobalt);line-height:1.05;margin:.08em 0}
+.hero p.lead{max-width:560px;margin:24px auto 28px;font-size:clamp(1.05rem,2.2vw,1.25rem)}
+.sticker{position:absolute;font-family:var(--mono);font-weight:700;font-size:.72rem;letter-spacing:.06em;padding:10px 14px;border:3px solid #fff;box-shadow:0 0 0 2px var(--ink),5px 5px 0 2px var(--ink);white-space:nowrap;z-index:1;animation:float 6s ease-in-out infinite;pointer-events:auto;transition:transform .2s}
+.sticker:hover{transform:rotate(0deg) scale(1.08)!important}
+@keyframes float{50%{translate:0 -8px}}
+.s1{top:8%;left:4%;background:var(--pink);transform:rotate(-8deg)}
+.s2{top:14%;right:5%;background:var(--orange);transform:rotate(7deg);animation-delay:-2s}
+.s3{bottom:12%;left:6%;background:var(--blush);transform:rotate(5deg);animation-delay:-4s}
+.s4{bottom:16%;right:4%;background:var(--cobalt);color:#fff;transform:rotate(-6deg);animation-delay:-1s}
+.s5{top:46%;left:1.5%;background:#fff;transform:rotate(-14deg);border-radius:50%;padding:16px 12px;animation-delay:-3s}
+.s6{top:52%;right:1.5%;background:var(--blush);transform:rotate(11deg);animation-delay:-5s}
+@media (max-width:860px){.s5,.s6{display:none}.sticker{font-size:.6rem;padding:7px 9px}.s1{top:2%}.s2{top:3%}.s3{bottom:2%}.s4{bottom:2%}}
+@media (prefers-reduced-motion:reduce){.sticker{animation:none}html{scroll-behavior:auto}.reveal{opacity:1!important;transform:none!important}}
+
+/* ============ EVIDENCE STRIP ============ */
+.evidence{border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);background:#fff}
+.evidence .wrap{display:grid;grid-template-columns:1.1fr 1.2fr 1.2fr;gap:0}
+.ev{padding:22px 20px;border-right:2px solid var(--ink)}
+.ev:last-child{border-right:0}
+.ev .mono{color:var(--cobalt);display:block;margin-bottom:6px}
+.ev p{margin:0}
+.ev .src{font-size:.78rem;color:var(--muted);margin-top:8px}
+.quote-missing{background:#FFF1E8;border:2px dashed var(--orange);padding:12px;font-size:.9rem}
+@media (max-width:860px){.evidence .wrap{grid-template-columns:1fr}.ev{border-right:0;border-bottom:2px solid var(--ink)}.ev:last-child{border-bottom:0}}
+
+/* ============ SECTIONS ============ */
+section{scroll-margin-top:72px}
+.sec{padding:clamp(48px,8vw,96px) 0}
+.sec-title{font-size:clamp(2.4rem,7vw,5.5rem);margin-bottom:12px}
+.sec-title .serif{color:var(--cobalt)}
+.kicker{display:inline-block;margin-bottom:10px;background:var(--ink);color:#fff;padding:4px 8px}
+
+/* ============ APP ============ */
+.modebar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 20px}
+.rail{display:flex;gap:0;flex-wrap:wrap;border:2px solid var(--ink);background:#fff;margin-bottom:18px}
+.rail a{flex:1 1 auto;text-align:center;padding:10px 8px;text-decoration:none;color:var(--ink);border-right:2px solid var(--ink);font-family:var(--mono);font-size:.68rem;letter-spacing:.06em}
+.rail a:last-child{border-right:0}
+.rail a.done{background:var(--blush)}
+.card{background:var(--card);border:2px solid var(--ink);padding:clamp(16px,3vw,28px);margin-bottom:22px;position:relative}
+.card h3{font-family:var(--display);text-transform:uppercase;font-size:clamp(1.6rem,4vw,2.4rem);font-weight:400;margin-bottom:6px}
+.card h3 .num{color:var(--cobalt);margin-right:8px}
+.card .sub{color:var(--muted);margin:0 0 16px}
+.tag{display:inline-block;font-family:var(--mono);font-size:.64rem;letter-spacing:.07em;font-weight:700;text-transform:uppercase;background:var(--cobalt);color:#fff;padding:3px 7px;margin:0 6px 6px 0;vertical-align:middle}
+.tag.pink{background:var(--pink);color:var(--ink)}
+.tag.orange{background:var(--orange);color:var(--ink)}
+.tag.ink{background:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
+label.f{display:block;font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.field{margin-bottom:12px}
+input[type=text],input[type=number],select,textarea{width:100%;min-height:44px;padding:10px 12px;border:2px solid var(--ink);border-radius:2px;background:#fff}
+textarea{min-height:70px;resize:vertical}
+.err{color:var(--kill);font-size:.82rem;margin-top:4px;min-height:0}
+.invalid{border-color:var(--kill)!important;background:#fff4f4!important}
+.note{font-size:.84rem;color:var(--muted)}
+.btnrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+
+/* market cards */
+.mcard{border:2px solid var(--ink);padding:14px;background:var(--bg)}
+.mcard .big{font-family:var(--display);font-size:2.2rem;line-height:1}
+.mcard .src{font-size:.75rem;color:var(--muted)}
+.pill{display:inline-block;font-family:var(--mono);font-size:.68rem;font-weight:700;padding:3px 8px;border:2px solid var(--ink)}
+.pill.live{background:#D8F7E9}
+.pill.ex{background:#FFF1E8}
+.alert{border:2px solid var(--ink);background:#FFF1E8;border-left:10px solid var(--orange);padding:12px 14px;margin:12px 0;font-size:.92rem}
+.alert.info{background:#EEF2FF;border-left-color:var(--cobalt)}
+.alert.good{background:#E6F7EF;border-left-color:var(--go)}
+
+/* ratings */
+.rate{border:2px solid var(--ink);padding:12px;margin-bottom:10px;background:#fff}
+.rate .q{font-weight:600}
+.rate .ends{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin:4px 0}
+.scale{display:flex;gap:6px;flex-wrap:wrap}
+.scale button{width:44px;height:44px;border:2px solid var(--ink);background:#fff;font-family:var(--mono);font-weight:700;cursor:pointer;border-radius:2px}
+.scale button[aria-pressed=true]{background:var(--cobalt);color:#fff}
+.evtoggle{display:flex;gap:0;margin-top:8px}
+.evtoggle button{min-height:36px;padding:6px 10px;border:2px solid var(--ink);background:#fff;font-family:var(--mono);font-size:.66rem;letter-spacing:.06em;cursor:pointer}
+.evtoggle button+button{border-left:0}
+.evtoggle button[aria-pressed=true]{background:var(--ink);color:#fff}
+.clash{background:var(--blush)}
+.meter{height:16px;border:2px solid var(--ink);background:#fff;position:relative}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--cobalt)}
+
+/* variants */
+.vcard{border:2px solid var(--ink);padding:14px;background:#fff;display:flex;flex-direction:column;gap:8px}
+.vcard .vid{font-family:var(--display);font-size:2.4rem;line-height:1;color:var(--cobalt)}
+.vcard.best{background:var(--blush);box-shadow:6px 6px 0 var(--pink)}
+.vcard .price{font-family:var(--mono);font-weight:700}
+
+/* bars */
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:90px 1fr 60px;gap:8px;align-items:center;font-size:.85rem}
+.bar .track{height:22px;border:2px solid var(--ink);background:#fff;position:relative}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;background:var(--cobalt);transition:width .5s}
+.bar .fill.pass{background:var(--go)}
+.bar .passline{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--orange)}
+
+/* money table */
+table.money{width:100%;border-collapse:collapse;font-size:.92rem}
+table.money th,table.money td{border:2px solid var(--ink);padding:8px;text-align:left;vertical-align:top}
+table.money th{background:var(--bg);font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase}
+.big-num{font-family:var(--display);font-size:clamp(2rem,6vw,3.2rem);line-height:1}
+
+/* verdict */
+.verdict{border:3px solid var(--ink);padding:clamp(16px,3vw,26px);margin-bottom:22px;background:#fff;position:relative}
+.verdict .vword{font-family:var(--display);font-size:clamp(3rem,12vw,6.5rem);line-height:.9}
+.verdict.GO{background:#DDF5EA}.verdict.GO .vword{color:var(--go)}
+.verdict.PIVOT{background:#FFF4CC}.verdict.PIVOT .vword{color:#9A7400}
+.verdict.KILL{background:#FCE0DF}.verdict.KILL .vword{color:var(--kill)}
+.verdict.WAIT{background:#fff}.verdict.WAIT .vword{color:var(--muted)}
+.signals{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.sig{border:2px solid var(--ink);background:#fff;padding:10px;font-size:.84rem}
+.sig b{display:block;font-family:var(--mono);font-size:.66rem;letter-spacing:.06em;text-transform:uppercase}
+.sig .ok{color:var(--go);font-weight:700}.sig .bad{color:var(--kill);font-weight:700}.sig .mid{color:#9A7400;font-weight:700}
+@media (max-width:860px){.signals{grid-template-columns:1fr 1fr}}
+
+/* tester view */
+#tester{display:none;background:var(--blush);border:3px solid var(--ink);padding:clamp(16px,4vw,32px);margin-bottom:22px}
+#tester.on{display:block}
+#tester h3{font-family:var(--display);font-size:clamp(2rem,7vw,3.4rem);text-transform:uppercase;font-weight:400}
+.tcard{background:#fff;border:2px solid var(--ink);padding:16px;margin-bottom:12px}
+.tcard .tname{font-family:var(--display);font-size:1.6rem;text-transform:uppercase;line-height:1}
+.tchoice{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tchoice button{flex:1 1 140px;min-height:52px;border:2px solid var(--ink);background:#fff;font-family:var(--mono);font-weight:700;cursor:pointer;border-radius:2px}
+.tchoice button.yes[aria-pressed=true]{background:var(--go);color:#fff}
+.tchoice button.no[aria-pressed=true]{background:var(--ink);color:#fff}
+input[type=range]{width:100%;height:44px;accent-color:var(--cobalt)}
+.comments{display:flex;flex-direction:column;gap:6px}
+.comments div{background:var(--bg);border-left:4px solid var(--pink);padding:6px 10px;font-family:var(--serif);font-style:italic;font-size:1.1rem}
+
+/* theory */
+.split{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink)}
+.split .l{background:var(--bg);padding:clamp(20px,4vw,44px)}
+.split .r{background:var(--cobalt);color:#fff;padding:clamp(20px,4vw,44px)}
+.split .r a{color:#fff}
+.chain{display:flex;flex-direction:column;gap:6px;font-family:var(--mono);font-size:.75rem;letter-spacing:.05em}
+.chain div{background:#fff;color:var(--ink);border:2px solid var(--ink);padding:8px 10px}
+.chain .arr{background:none;border:0;color:#fff;padding:0 10px;font-size:1rem}
+.model{border-top:2px solid var(--ink);padding:16px 0}
+.model h4{margin:0 0 4px;font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:1.5rem}
+.model p{margin:4px 0}
+.map{width:100%;border-collapse:collapse;margin-top:14px;font-size:.88rem;background:#fff;color:var(--ink)}
+.map td,.map th{border:2px solid var(--ink);padding:7px;text-align:left}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+
+/* case */
+.case{background:var(--orange)}
+.case .sec-title{color:var(--ink)}
+.case .sec-title .serif{color:#fff}
+.casegrid{display:grid;grid-template-columns:1.2fr 1fr;gap:24px}
+.casebox{background:#fff;border:2px solid var(--ink);padding:20px}
+.stat{font-family:var(--display);font-size:clamp(3rem,10vw,6rem);line-height:.9}
+@media (max-width:860px){.casegrid{grid-template-columns:1fr}}
+
+/* closing + footer */
+.closing{background:var(--ink);color:#fff;text-align:center}
+.closing h2{font-size:clamp(3rem,11vw,8rem)}
+.closing h2 .serif{color:var(--pink);display:block;font-size:.55em}
+footer{background:var(--ink);color:#fff;border-top:2px solid #333;padding:30px 0}
+footer .wrap{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center}
+footer a{color:#fff}
+footer .logo{color:#fff}
+.sources li{margin-bottom:8px}
+
+/* misc */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s, transform .7s}
+.reveal.in{opacity:1;transform:none}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;font-family:var(--mono);font-size:.78rem;z-index:100;border:2px solid #fff;display:none;max-width:90vw}
+.toast.on{display:block}
+.modal{position:fixed;inset:0;background:rgba(17,17,17,.6);display:none;align-items:center;justify-content:center;z-index:120;padding:20px}
+.modal.on{display:flex}
+.modal .box{background:#fff;border:3px solid var(--ink);padding:24px;max-width:420px;width:100%}
+.brush{position:fixed;inset:0;pointer-events:none;z-index:90;display:none}
+.brush.on{display:block}
+.brush path{stroke:var(--cobalt);stroke-width:180;fill:none;stroke-linecap:round;stroke-dasharray:3000;stroke-dashoffset:3000}
+.brush.on path{animation:brush .65s ease-in-out forwards}
+@keyframes brush{0%{stroke-dashoffset:3000;opacity:1}55%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+</style>
+</head>
+<body>
+<a class="sr" href="#test">Skip to the test</a>
+
+<!-- ============ HEADER ============ -->
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="LocalFit Lab home">LocalFit Lab</a>
+    <nav class="main" id="nav" aria-label="Main">
+      <a href="#test" data-nav>THE TEST</a>
+      <a href="#theory" data-nav>THE THEORY</a>
+      <a href="#case" data-nav>THE CASE</a>
+      <a href="#sources" data-nav>SOURCES</a>
+    </nav>
+    <a class="btn small run" href="#test" data-nav>Run the test ↗</a>
+    <button class="btn small ghost menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <span class="sticker s1">TEST BEFORE SCALE</span>
+  <span class="sticker s2">LOCAL ≠ GLOBAL</span>
+  <span class="sticker s3">ASK GEN Z FIRST</span>
+  <span class="sticker s4">NO EVIDENCE? NO SCALE</span>
+  <span class="sticker s5">SMALL<br>BETS</span>
+  <span class="sticker s6">PROTOTYPE FIRST</span>
+  <div class="wrap reveal">
+    <span class="mono kicker">MNG304 Hackathon · Challenge I4</span>
+    <h1 class="display">Don't scale.<span class="serif">test the fit first.</span>Think local.</h1>
+    <p class="lead">Let local Gen Z judge your product in a <b>€1,500 test</b> before you risk a <b>€250,000 launch</b> in a new country.</p>
+    <a class="btn" href="#test" data-nav id="heroCta">Run the market fit test ↗</a>
+  </div>
+</section>
+
+<!-- ============ EVIDENCE ============ -->
+<section class="evidence" aria-label="The problem and evidence">
+  <div class="wrap">
+    <div class="ev">
+      <span class="mono">The problem</span>
+      <p><b>Companies launch what worked at home, at full scale, before testing whether it fits local habits.</b></p>
+    </div>
+    <div class="ev">
+      <span class="mono">The fact</span>
+      <p>Starbucks entered Australia in 2000. In fiscal 2008 it closed <b>61 of its 84</b> company-operated stores — <b>over 70%</b>. Australians found its coffee too sweet and too expensive for their café culture.</p>
+      <p class="src">Sources: Starbucks Corporation, 2008 Annual Report · CNBC, 20 Jul 2018.</p>
+    </div>
+    <div class="ev">
+      <span class="mono">From our interview</span>
+      <div id="quoteBox"></div>
+      <p class="src">Gen Z angle: young customers try a new brand first and share their verdict online within days — long before company reports notice.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THE TEST (APP) ============ -->
+<section class="sec" id="test" tabindex="-1">
+  <div class="wrap">
+    <span class="mono kicker">The test</span>
+    <h2 class="display sec-title">The market fit <span class="serif">lab.</span></h2>
+    <p class="note" style="max-width:720px">Two views in one app: the <b>Company Dashboard</b> analyses the product, and the <b>Gen Z Tester View</b> lets local young customers judge and remix it on this phone ("pass the phone"). All calculations use transparent rules shown on screen.</p>
+
+    <div class="modebar">
+      <button class="btn cobalt" id="loadDemo">Load demo: Starbucks in Australia</button>
+      <button class="btn ghost" id="toTester">Open Gen Z tester view</button>
+      <button class="btn ghost" id="resetAll">Reset all</button>
+      <span class="pill ex" id="demoFlag" hidden>DEMO DATA — ILLUSTRATIVE</span>
+    </div>
+
+    <!-- ===== TESTER VIEW ===== -->
+    <div id="tester" aria-live="polite">
+      <div id="testerForm">
+        <span class="mono kicker">Gen Z tester view</span>
+        <h3>Would you try it?</h3>
+        <p>Three versions of the same product. Tap <b>Would try</b> or <b>Not interested</b> on each, then remix your favourite. Answers are anonymous.</p>
+        <div id="tCards"></div>
+        <div class="tcard">
+          <div class="field">
+            <label class="f" for="tFav">Your favourite version (to remix)</label>
+            <select id="tFav"></select>
+          </div>
+          <div class="field">
+            <label class="f" for="tMax">Max price I'd pay: <b id="tMaxOut"></b></label>
+            <input type="range" id="tMax" min="0" max="20" step="0.5">
+          </div>
+          <div class="field">
+            <label class="f" for="tSweet">Sweetness / intensity (0 = none, 10 = very): <b id="tSweetOut"></b> <span class="note">(home recipe = 8)</span></label>
+            <input type="range" id="tSweet" min="0" max="10" step="1" value="5">
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label class="f" for="tSize">Size</label>
+              <select id="tSize"><option value="small">Small</option><option value="regular" selected>Regular</option><option value="large">Large</option></select>
+            </div>
+            <div class="field">
+              <label class="f" for="tAge">Age</label>
+              <select id="tAge"><option>16–19</option><option selected>20–24</option><option>25–29</option></select>
+            </div>
+          </div>
+          <div class="field">
+            <label class="f" for="tComment">One honest sentence</label>
+            <input type="text" id="tComment" maxlength="140" placeholder="e.g. Too sweet for me, but I'd try it as a dessert.">
+          </div>
+          <label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="tConsent" style="width:22px;height:22px"> I agree my anonymous answers are used for this test.</label>
+          <div class="err" id="tErr" role="alert"></div>
+          <div class="btnrow">
+            <button class="btn" id="tSubmit">Submit my answers</button>
+            <button class="btn ghost" id="tBack">Back to dashboard</button>
+          </div>
+        </div>
+      </div>
+      <div id="testerThanks" hidden>
+        <h3>Thank you!</h3>
+        <p>Your answer is in. Hand the phone to the next tester.</p>
+        <div class="btnrow">
+          <button class="btn" id="tNext">Next tester</button>
+          <button class="btn ghost" id="tBack2">Back to dashboard</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== DASHBOARD ===== -->
+    <div id="dashboard">
+      <!-- VERDICT (pinned on top) -->
+      <div class="verdict WAIT" id="verdict" aria-live="polite">
+        <span class="mono">Final verdict · prototype-stage decision, not proof of market demand</span>
+        <div class="vword" id="vWord">—</div>
+        <p id="vText" style="font-size:1.1rem;max-width:760px">Fill in the product and click <b>Analyze</b>, then collect at least 5 Gen Z answers.</p>
+        <div class="signals" id="vSignals"></div>
+        <div class="btnrow" style="margin-top:14px">
+          <button class="btn small ghost" id="copyReport">Copy verdict report</button>
+        </div>
+      </div>
+
+      <nav class="rail" aria-label="Steps">
+        <a href="#s1" id="r1">1 Product</a><a href="#s2" id="r2">2 Market</a><a href="#s3" id="r3">3 Variants</a><a href="#s4" id="r4">4 Gen Z test</a><a href="#s5" id="r5">5 Money</a><a href="#s6" id="r6">6 Verdict</a>
+      </nav>
+
+      <!-- STEP 1 -->
+      <div class="card" id="s1">
+        <h3><span class="num">01</span>The product</h3>
+        <p class="sub">What worked at home, and where you want to take it.</p>
+        <div class="grid2">
+          <div class="field"><label class="f" for="pName">Product name</label><input type="text" id="pName" maxlength="60" placeholder="e.g. Sweet iced coffee"><div class="err"></div></div>
+          <div class="field"><label class="f" for="pCat">Category</label><input type="text" id="pCat" maxlength="40" placeholder="e.g. Coffee & beverages"><div class="err"></div></div>
+          <div class="field"><label class="f" for="pHome">Home country</label><select id="pHome"></select></div>
+          <div class="field"><label class="f" for="pTarget">Target country</label><select id="pTarget"></select></div>
+          <div class="field"><label class="f" for="pCost">Unit cost at home (€)</label><input type="number" id="pCost" min="0" step="0.01" inputmode="decimal"><div class="err"></div></div>
+          <div class="field"><label class="f" for="pPrice">Planned selling price (€, incl. tax)</label><input type="number" id="pPrice" min="0" step="0.01" inputmode="decimal"><div class="err"></div></div>
+        </div>
+        <div class="field"><label class="f" for="pSold">How it's sold at home (1–2 sentences)</label><textarea id="pSold" maxlength="200" placeholder="e.g. Sweet coffee for busy people on the go."></textarea><div class="err"></div></div>
+        <div class="field"><label class="f" for="pAud">Target audience</label><input type="text" id="pAud" maxlength="60" placeholder="e.g. Gen Z / university students"><div class="err"></div></div>
+        <div class="btnrow"><button class="btn" id="analyze">Analyze ↗</button></div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="card" id="s2">
+        <h3><span class="num">02</span>Market & habit fit</h3>
+        <p class="sub">Real market data, your competition research, and where the product clashes with local habits.</p>
+        <div class="grid3">
+          <div class="mcard">
+            <span class="tag ink">Market signals</span>
+            <div class="mono" style="margin-top:6px">Inflation</div>
+            <div class="big" id="mInfl">—</div>
+            <div class="src" id="mInflSrc">Click Analyze to load.</div>
+            <div class="mono" style="margin-top:10px">GDP per capita</div>
+            <div class="big" style="font-size:1.6rem" id="mGdp">—</div>
+            <div class="src" id="mGdpSrc"></div>
+          </div>
+          <div class="mcard">
+            <span class="tag ink">Currency</span>
+            <div class="mono" style="margin-top:6px">€1 =</div>
+            <div class="big" id="mRate">—</div>
+            <div class="src" id="mRateSrc"></div>
+            <div class="mono" style="margin-top:10px">Population</div>
+            <div class="big" style="font-size:1.6rem" id="mPop">—</div>
+            <div class="src" id="mPopSrc"></div>
+          </div>
+          <div class="mcard">
+            <span class="tag ink">Competition & saturation</span>
+            <div class="field" style="margin-top:8px"><label class="f" for="cNum">Local competitors (number)</label><input type="number" id="cNum" min="0" step="1"></div>
+            <div class="field"><label class="f" for="cSrc">Source of that number</label><input type="text" id="cSrc" maxlength="120" placeholder="e.g. IBISWorld, 2024"></div>
+            <div class="field"><label class="f" for="cTrend">Trend</label><select id="cTrend"><option value="opening">Opening (growing)</option><option value="stable">Stable</option><option value="closing">Closing (shrinking)</option></select></div>
+            <div class="mono">Saturation: <b id="satOut">—</b></div>
+            <div class="src" id="satRule">Rule: competitors per 100,000 people — under 30 Low · 30–80 Medium · over 80 High.</div>
+          </div>
+        </div>
+        <div id="inflAlert"></div>
+        <div class="field" style="margin-top:12px"><label class="f" for="newsNote">Local news / research note (your own research)</label><textarea id="newsNote" maxlength="240" placeholder="e.g. Strong independent café culture (CNBC, 2018)"></textarea></div>
+
+        <div style="margin-top:18px">
+          <span class="tag">Rogers · Compatibility</span>
+          <h4 class="display" style="font-size:1.6rem;margin:6px 0 2px">Habit-clash check</h4>
+          <p class="note" style="margin-top:0">Does the product fit existing local habits, needs and values? Rate 1–5 from <b>your</b> research, and say whether each rating is based on evidence or on an assumption. We don't invent facts about a country.</p>
+          <div id="ratings"></div>
+          <div class="grid2" style="align-items:center">
+            <div><div class="mono">Compatibility score</div><div class="big-num" id="compOut">—</div></div>
+            <div><div class="meter"><i id="compBar" style="width:0%"></i></div><p class="note" id="compFormula">Score = (average − 1) ÷ 4 × 100</p></div>
+          </div>
+          <div id="clashOut"></div>
+          <div id="assumpAlert"></div>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="card" id="s3">
+        <h3><span class="num">03</span>Three positioning variants</h3>
+        <p class="sub"><span class="tag">4Ps · Position</span><span class="tag">Houde &amp; Hill · Role prototype</span><br>Same product, different <b>Position</b>: who it's for, when it's used and at what price. Each card is a cheap <b>Role prototype</b> — it tests what the product <i>means</i> to customers, not how it's built. Generated by rules from your inputs and the worst habit clashes; you can edit them before testing.</p>
+        <div class="grid3" id="variants"></div>
+        <p class="note" id="variantRule"></p>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="card" id="s4">
+        <h3><span class="num">04</span>The Gen Z test</h3>
+        <p class="sub"><span class="tag">Rogers · Trialability</span><span class="tag">Jagged frontier</span><br>What can be tried with low commitment spreads faster. A 2-week pop-up or free sample lets locals try it — so test with them before building stores.</p>
+        <div class="grid2">
+          <div>
+            <div class="field">
+              <label class="f" for="passMark">Pass mark — set BEFORE testing: we continue only if at least __% would try the best variant</label>
+              <input type="number" id="passMark" min="1" max="100" step="1" value="40">
+              <p class="note">Illustrative default 40% — set yours before the test, not after.</p>
+            </div>
+            <div id="passAlert"></div>
+            <div class="btnrow"><button class="btn" id="toTester2">Open Gen Z tester view</button></div>
+          </div>
+          <div>
+            <div class="mono">Testers so far: <b id="nTesters">0</b></div>
+            <div class="bars" id="resultBars" style="margin-top:8px"></div>
+            <div class="grid2" style="margin-top:12px">
+              <div><div class="mono">Median max price</div><div class="big-num" id="medPrice">—</div></div>
+              <div><div class="mono">Avg sweetness wanted</div><div class="big-num" id="avgSweet">—</div><p class="note">home recipe = 8</p></div>
+            </div>
+          </div>
+        </div>
+        <div id="evidenceAlert"></div>
+        <h4 class="mono" style="margin:16px 0 6px">Latest comments</h4>
+        <div class="comments" id="comments"><p class="note">No answers yet.</p></div>
+        <div class="alert info" style="margin-top:16px"><b>Jagged frontier — machine vs people.</b> This app uses <b>rules and real data</b> to generate variants and numbers; <b>people judge</b> whether it fits. Use AI for quick research (drafting questions, translating, summarising public reviews). Trust local testers for taste, price fairness and habits. Verify every AI claim in an original source.</div>
+        <div class="alert" style="margin-top:10px"><b>Say vs do.</b> "Would try" is a first signal (what people <i>say</i>). Stronger evidence is what they <i>do</i>: a pre-order or a paid sample at the pop-up. That is the next test after this one.</div>
+        <div class="btnrow"><button class="btn small ghost" id="exportBtn">Export responses</button><button class="btn small ghost" id="importBtn">Import responses</button></div>
+        <div class="field" id="ioBox" hidden style="margin-top:10px"><label class="f" for="ioText">Response code (copy it from one phone, paste it on another)</label><textarea id="ioText"></textarea><div class="btnrow"><button class="btn small" id="ioApply">Import pasted code</button></div><div class="err" id="ioErr"></div></div>
+      </div>
+
+      <!-- STEP 5 -->
+      <div class="card" id="s5">
+        <h3><span class="num">05</span>Money: cost, taxes, break-even</h3>
+        <p class="sub">The true cost of entering, and what happens if you charge the price locals accept. Demo values are illustrative — replace them with your own.</p>
+        <div class="grid3">
+          <div class="field"><label class="f" for="mShip">Shipping per unit (€)</label><input type="number" id="mShip" min="0" step="0.01"></div>
+          <div class="field"><label class="f" for="mDuty">Import duty (% of unit cost)</label><input type="number" id="mDuty" min="0" max="100" step="0.1"></div>
+          <div class="field"><label class="f" for="mStore">Storage + last mile per unit (€)</label><input type="number" id="mStore" min="0" step="0.01"></div>
+          <div class="field"><label class="f" for="mVat">Local VAT / GST (%)</label><input type="number" id="mVat" min="0" max="50" step="0.1"></div>
+          <div class="field"><label class="f" for="mFull">Full launch cost (€)</label><input type="number" id="mFull" min="0" step="100"></div>
+          <div class="field"><label class="f" for="mTest">Cheap test cost (€)</label><input type="number" id="mTest" min="0" step="10"></div>
+          <div class="field"><label class="f" for="mSales">Expected sales (units / month)</label><input type="number" id="mSales" min="0" step="10"></div>
+        </div>
+        <div id="moneyOut"></div>
+      </div>
+
+      <!-- STEP 6 anchor -->
+      <div class="card" id="s6">
+        <h3><span class="num">06</span>How the verdict is decided</h3>
+        <p class="sub">Four signals, explicit rules. The result is pinned at the top of the dashboard.</p>
+        <table class="money">
+          <tr><th>Verdict</th><th>Rule</th></tr>
+          <tr><td><b style="color:var(--go)">GO</b></td><td>Pass mark met (≥ 5 testers) · profitable at the Gen Z price · compatibility ≥ 60 · saturation not High → go to a <b>controlled pilot</b>, then scale step by step. Never "launch everywhere".</td></tr>
+          <tr><td><b style="color:#9A7400">PIVOT</b></td><td>Anything between: demand only for an adapted variant, price must change, or compatibility 40–59.</td></tr>
+          <tr><td><b style="color:var(--kill)">KILL</b></td><td>No variant meets the pass mark · or unprofitable even at the best price · or saturation High with compatibility under 40.</td></tr>
+          <tr><td><b>WAIT</b></td><td>Fewer than 5 testers: not enough evidence yet.</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THEORY ============ -->
+<section class="sec" id="theory" style="padding-top:0">
+  <div class="wrap">
+    <span class="mono kicker">The theory</span>
+    <h2 class="display sec-title">The theory. <span class="serif">inside.</span></h2>
+    <div class="split">
+      <div class="l">
+        <div class="model"><span class="tag">4Ps · Position</span><h4>Types of innovation</h4><p>We keep the <b>Product</b> and change its <b>Position</b>: who it's for, when it's used, at what price. <b>Where:</b> the 3 variant cards (Step 3). <b>Changes:</b> which version locals are asked to judge, and which one the verdict recommends.</p></div>
+        <div class="model"><span class="tag">Rogers · Compatibility</span><h4>Does it fit here?</h4><p><b>Where:</b> the habit-clash check (Step 2). The two lowest ratings become the "clashes" that shape variants B and C. <b>Changes:</b> the compatibility score feeds GO (≥ 60), PIVOT (40–59) and KILL (under 40 with High saturation).</p></div>
+        <div class="model"><span class="tag">Rogers · Trialability</span><h4>Can people try it cheaply?</h4><p><b>Where:</b> the Gen Z test and the cheap test vs full launch comparison (Steps 4–5). <b>Changes:</b> no verdict without at least 5 testers; the capital protected by testing first is shown in euros.</p></div>
+        <div class="model"><span class="tag">Houde &amp; Hill · Role</span><h4>Rapid prototyping</h4><p>Each variant card is a <b>Role prototype</b>: it answers "what would this product mean in your life?", not "how is it built" (implementation) or "how does it look" (look &amp; feel). <b>Where:</b> Step 3 and the tester view.</p></div>
+        <div class="model"><span class="tag">Jagged frontier</span><h4>AI and people</h4><p>Rules and real data come from the machine; <b>judgement comes from local people</b>. The app never pretends to do AI market research. <b>Where:</b> Step 4 panel and the evidence / assumption toggles.</p></div>
+        <div class="model"><span class="tag">Lean experiment</span><h4>Say vs do, pass mark first</h4><p>The pass mark is set <b>before</b> testing and the app warns if it is changed afterwards. "Would try" is a say-signal; a paid sample is the next, stronger test.</p></div>
+      </div>
+      <div class="r">
+        <span class="mono">The logic chain</span>
+        <div class="chain" style="margin-top:12px">
+          <div>Your product + target country</div><div class="arr">↓</div>
+          <div>Real data (World Bank, exchange rate) + your competition research</div><div class="arr">↓</div>
+          <div>Rogers compatibility check → 2 habit clashes</div><div class="arr">↓</div>
+          <div>4Ps Position → 3 role prototypes (variants)</div><div class="arr">↓</div>
+          <div>Rogers trialability → Gen Z test vs pass mark</div><div class="arr">↓</div>
+          <div>Money at the price locals accept</div><div class="arr">↓</div>
+          <div><b>GO · PIVOT · KILL</b></div>
+        </div>
+        <h4 class="display" style="font-size:1.5rem;margin-top:22px;font-weight:400">Theory map</h4>
+        <table class="map">
+          <tr><th>Tag</th><th>Model</th><th>Screen</th></tr>
+          <tr><td><span class="tag">4Ps · Position</span></td><td>Types of innovation</td><td>Step 3 variants</td></tr>
+          <tr><td><span class="tag">Rogers · Compatibility</span></td><td>Diffusion of innovations</td><td>Step 2 habit-clash check</td></tr>
+          <tr><td><span class="tag">Rogers · Trialability</span></td><td>Diffusion of innovations</td><td>Step 4 Gen Z test, Step 5</td></tr>
+          <tr><td><span class="tag">Houde &amp; Hill · Role</span></td><td>Rapid prototyping</td><td>Step 3 cards, tester view</td></tr>
+          <tr><td><span class="tag">Jagged frontier</span></td><td>AI vs human judgement</td><td>Step 4 panel</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CASE ============ -->
+<section class="sec case" id="case">
+  <div class="wrap">
+    <span class="mono kicker">The case</span>
+    <h2 class="display sec-title">A global brand. <span class="serif">an unfamiliar market.</span> 61 stores closed.</h2>
+    <div class="casegrid" style="margin-top:20px">
+      <div class="casebox">
+        <div class="stat">2000 → 2008</div>
+        <p>Starbucks entered Australia in 2000 and grew fast. In fiscal 2008 it closed <b>61 company-operated stores</b>; <b>23 remained</b> as of 28 September 2008 — over 70% closed. <span class="note">(Starbucks 2008 Annual Report)</span></p>
+        <p>Australians had a strong café culture and found its coffee <b>too sweet and too expensive</b>. <span class="note">(CNBC, 2018)</span></p>
+        <p>Research also points to strong local competition, overestimated differentiation and expansion before local demand was established. <span class="note">(UNSW BusinessThink; Patterson, Scott &amp; Uncles, 2010)</span> There was no single proven cause.</p>
+      </div>
+      <div class="casebox" style="background:var(--blush)">
+        <span class="tag">How LocalFit Lab would have flagged it</span>
+        <p><b>Habit clash:</b> taste (too sweet) and price → compatibility 40/100.<br><b>Saturation:</b> High — a dense local café scene.<br><b>Variants:</b> a less-sweet afternoon treat beats "as at home".<br><b>Gen Z price</b> below the planned price → break-even doubles.<br><b>Verdict:</b> PIVOT — a 2-week pop-up in one city, before opening dozens of stores.</p>
+        <p style="font-family:var(--serif);font-size:1.35rem;font-style:italic;margin-bottom:0">Don't ask whether a product can enter a country. Ask what must be true for locals to choose it — and how cheaply you can test that.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section class="sec" id="sources">
+  <div class="wrap">
+    <span class="mono kicker">Sources</span>
+    <h2 class="display sec-title">Evidence, <span class="serif">not assumptions.</span></h2>
+    <ul class="sources">
+      <li>Starbucks Corporation (2008). <i>Annual Report 2008</i>. <a href="https://s203.q4cdn.com/326826266/files/doc_financials/SBUX2008ARv5_2008.pdf#page=60" target="_blank" rel="noopener">PDF</a></li>
+      <li>CNBC (20 Jul 2018). Starbucks' Australia coffee failure. <a href="https://www.cnbc.com/2018/07/20/starbucks-australia-coffee-failure.html" target="_blank" rel="noopener">Link</a></li>
+      <li>UNSW BusinessThink. <i>Marketing lessons: whatever happened to Starbucks?</i> <a href="https://www.businessthink.unsw.edu.au/articles/marketing-lessons-whatever-happened-to-starbucks" target="_blank" rel="noopener">Link</a></li>
+      <li>Patterson, P. G., Scott, J. &amp; Uncles, M. D. (2010). How the local competition defeated a global brand: The case of Starbucks. <i>Australasian Marketing Journal</i>. <a href="https://www.sciencedirect.com/science/article/pii/S1441358209000949" target="_blank" rel="noopener">Link</a></li>
+      <li>IBISWorld (2024). Cafes and Coffee Shops in Australia — Number of Businesses: 26,913 in 2024. <a href="https://img3.ibisworld.com/australia/number-of-businesses/cafes-and-coffee-shops/2015" target="_blank" rel="noopener">Link</a></li>
+      <li>Australian Taxation Office. GST is charged at 10% on most goods and services.</li>
+      <li>Live data: World Bank Indicators API (inflation FP.CPI.TOTL.ZG, GDP per capita NY.GDP.PCAP.CD) · REST Countries (population) · Frankfurter (ECB exchange rates).</li>
+      <li>Course models: 4Ps of innovation (Tidd &amp; Bessant) · Rogers, <i>Diffusion of Innovations</i> · Houde &amp; Hill (1997), <i>What do prototypes prototype?</i> · Dell'Acqua et al. (2023), the jagged technological frontier.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ CLOSING ============ -->
+<section class="sec closing">
+  <div class="wrap">
+    <h2 class="display">Prove it <span class="serif">locally.</span> Then scale.</h2>
+    <p style="font-family:var(--serif);font-size:1.4rem;max-width:620px;margin:18px auto 26px">A €1,500 test with the people who will actually buy it beats a €250,000 guess.</p>
+    <a class="btn" href="#test" data-nav>Run the test ↗</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="logo" href="#top">LocalFit Lab</a>
+    <div class="mono" style="font-size:.68rem;line-height:1.8">Hackathon app · ISM University · MNG304 · Challenge I4<br>Demo data is invented and labelled. No login, no tracking, no keys.</div>
+    <a class="btn small ghost" href="#top">Back to top ↑</a>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+  <div class="box">
+    <h3 class="display" id="cmTitle" style="font-size:1.8rem">Reset everything?</h3>
+    <p>This clears the product, ratings, variants and all tester answers on this device.</p>
+    <div class="btnrow"><button class="btn" id="cmYes">Yes, reset</button><button class="btn ghost" id="cmNo">Cancel</button></div>
+  </div>
+</div>
+<svg class="brush" id="brush" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path d="M-100,700 C200,300 500,900 1100,250"/></svg>
+
+<script>
+"use strict";
+/* ================== CONFIG ================== */
+// INTERVIEW QUOTE: paste the team's real quote here. Leave empty to show the placeholder.
+const QUOTE = { text: "", who: "" };
+
+const COUNTRIES = [
+  // iso3, name, currency, fallback population, fallback EUR rate (example only)
+  ["AUS","Australia","AUD",27000000,1.70],["USA","United States","USD",335000000,1.08],["GBR","United Kingdom","GBP",68000000,0.85],
+  ["ESP","Spain","EUR",48000000,1],["LTU","Lithuania","EUR",2900000,1],["DEU","Germany","EUR",84000000,1],["FRA","France","EUR",68000000,1],
+  ["ITA","Italy","EUR",59000000,1],["NLD","Netherlands","EUR",18000000,1],["POL","Poland","PLN",37000000,4.3],["SWE","Sweden","SEK",10500000,11.4],
+  ["CAN","Canada","CAD",40000000,1.48],["MEX","Mexico","MXN",129000000,19],["BRA","Brazil","BRL",216000000,5.6],["JPN","Japan","JPY",124000000,160],
+  ["KOR","South Korea","KRW",51700000,1450],["CHN","China","CNY",1410000000,7.8],["IND","India","INR",1430000000,90]
+];
+const RATINGS = [
+  {k:"taste", q:"Taste / features fit local preferences", lo:"Clashes", hi:"Fits"},
+  {k:"price", q:"Price fits local spending habits", lo:"Too expensive", hi:"Fits"},
+  {k:"occasion", q:"Usage occasion exists locally (when / where people use it)", lo:"No such habit", hi:"Common"},
+  {k:"channel", q:"Buying channel fits (where people buy it)", lo:"Unusual", hi:"Usual"},
+  {k:"alts", q:"Few loved local alternatives", lo:"Strong local favourites", hi:"Few alternatives"}
+];
+const LS = "localfitlab:v1";
+
+/* ================== STATE ================== */
+const blank = () => ({
+  demo:false, analyzed:false,
+  p:{name:"",cat:"",home:"USA",target:"AUS",cost:"",price:"",sold:"",aud:""},
+  m:{infl:null,inflYear:null,inflLive:false,gdp:null,gdpYear:null,gdpLive:false,rate:null,rateDate:null,rateLive:false,pop:null,popLive:false,
+     comp:"",compSrc:"",trend:"stable",news:""},
+  r:{taste:null,price:null,occasion:null,channel:null,alts:null},
+  ev:{taste:"assumption",price:"assumption",occasion:"assumption",channel:"assumption",alts:"assumption"},
+  v:[], pass:40, passAtFirst:null, resp:[],
+  money:{ship:"",duty:"",store:"",vat:"",full:"",test:"",sales:""}
+});
+let S = load() || blank();
+
+function load(){ try{ const s=JSON.parse(localStorage.getItem(LS)); return s && s.p ? Object.assign(blank(), s) : null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){} }
+
+/* ================== HELPERS ================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : null; };
+const eur = n => Number.isFinite(n) ? "€" + n.toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2}) : "—";
+const eur0 = n => Number.isFinite(n) ? "€" + Math.round(n).toLocaleString("en-GB") : "—";
+const int = n => Number.isFinite(n) ? Math.round(n).toLocaleString("en-GB") : "—";
+const country = iso => COUNTRIES.find(c => c[0]===iso) || COUNTRIES[0];
+const cur = () => country(S.p.target)[2];
+const rate = () => (S.m.rate && S.m.rate>0) ? S.m.rate : country(S.p.target)[4];
+const local = e => Number.isFinite(e) ? (cur()==="EUR" ? "€" : cur()+" ") + (e*rate()).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2}) : "—";
+const median = a => { if(!a.length) return null; const s=[...a].sort((x,y)=>x-y), m=Math.floor(s.length/2); return s.length%2 ? s[m] : (s[m-1]+s[m])/2; };
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("on"),2600); }
+async function fetchJSON(url, ms=5000){ const c=new AbortController(); const t=setTimeout(()=>c.abort(),ms); try{ const r=await fetch(url,{signal:c.signal}); if(!r.ok) throw new Error(r.status); return await r.json(); } finally{ clearTimeout(t); } }
+
+/* ================== INIT UI ================== */
+function initSelects(){
+  ["pHome","pTarget"].forEach(id=>{ $(id).innerHTML = COUNTRIES.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join(""); });
+}
+function renderQuote(){
+  const b=$("quoteBox");
+  if(QUOTE.text.trim()){ b.innerHTML = `<p style="font-family:var(--serif);font-size:1.3rem;font-style:italic;margin:0">“${esc(QUOTE.text)}”</p><p class="src">— ${esc(QUOTE.who)}</p>`; }
+  else { b.innerHTML = `<div class="quote-missing"><b>Interview quote — to be added by the team.</b><br>Our own interview with a young customer goes here, word for word (job, age range).</div>`; }
+}
+function renderRatings(){
+  $("ratings").innerHTML = RATINGS.map(r=>`
+    <div class="rate" id="rate-${r.k}">
+      <div class="q">${esc(r.q)}</div>
+      <div class="ends"><span>1 · ${esc(r.lo)}</span><span>5 · ${esc(r.hi)}</span></div>
+      <div class="scale" role="group" aria-label="${esc(r.q)}">${[1,2,3,4,5].map(n=>`<button type="button" data-k="${r.k}" data-v="${n}" aria-pressed="${S.r[r.k]===n}">${n}</button>`).join("")}</div>
+      <div class="evtoggle" role="group" aria-label="Based on">
+        <button type="button" data-ek="${r.k}" data-ev="evidence" aria-pressed="${S.ev[r.k]==="evidence"}">Evidence</button>
+        <button type="button" data-ek="${r.k}" data-ev="assumption" aria-pressed="${S.ev[r.k]==="assumption"}">Assumption</button>
+      </div>
+    </div>`).join("");
+}
+
+/* ================== FORM <-> STATE ================== */
+const PF = {pName:"name",pCat:"cat",pHome:"home",pTarget:"target",pCost:"cost",pPrice:"price",pSold:"sold",pAud:"aud"};
+const MF = {mShip:"ship",mDuty:"duty",mStore:"store",mVat:"vat",mFull:"full",mTest:"test",mSales:"sales"};
+function fillForm(){
+  for(const id in PF) $(id).value = S.p[PF[id]];
+  for(const id in MF) $(id).value = S.money[MF[id]];
+  $("cNum").value=S.m.comp; $("cSrc").value=S.m.compSrc; $("cTrend").value=S.m.trend; $("newsNote").value=S.m.news; $("passMark").value=S.pass;
+  $("demoFlag").hidden=!S.demo;
+}
+function bindForm(){
+  for(const id in PF) $(id).addEventListener("input",()=>{ S.p[PF[id]]=$(id).value; $(id).classList.remove("invalid"); save(); if(id==="pTarget"){ S.m.rate=null; S.m.rateLive=false; } renderAll(); });
+  for(const id in MF) $(id).addEventListener("input",()=>{ S.money[MF[id]]=$(id).value; save(); renderMoney(); renderVerdict(); });
+  $("cNum").addEventListener("input",()=>{ S.m.comp=$("cNum").value; save(); renderMarket(); renderVerdict(); });
+  $("cSrc").addEventListener("input",()=>{ S.m.compSrc=$("cSrc").value; save(); });
+  $("cTrend").addEventListener("change",()=>{ S.m.trend=$("cTrend").value; save(); renderMarket(); renderVerdict(); });
+  $("newsNote").addEventListener("input",()=>{ S.m.news=$("newsNote").value; save(); });
+  $("passMark").addEventListener("input",()=>{ let v=num($("passMark").value); if(v===null){ return; } v=Math.min(100,Math.max(1,Math.round(v))); S.pass=v; save(); renderTest(); renderVerdict(); });
+  $("ratings").addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    if(b.dataset.k){ S.r[b.dataset.k]=+b.dataset.v; }
+    if(b.dataset.ek){ S.ev[b.dataset.ek]=b.dataset.ev; }
+    save(); renderRatings(); renderAll();
+  });
+}
+
+/* ================== VALIDATION ================== */
+function validateProduct(){
+  let ok=true, first=null;
+  const req = [["pName","Give the product a name."],["pCat","Add a category."],["pSold","Describe how it's sold at home."],["pAud","Who is the target audience?"]];
+  document.querySelectorAll("#s1 .err").forEach(e=>e.textContent="");
+  req.forEach(([id,msg])=>{ if(!$(id).value.trim()){ fail(id,msg); } });
+  const c=num($("pCost").value), p=num($("pPrice").value);
+  if(c===null || c<0) fail("pCost","Enter a unit cost of 0 or more.");
+  if(p===null || p<=0) fail("pPrice","Enter a price above 0.");
+  if(S.p.home===S.p.target){ toast("Home and target country are the same — pick a new country."); ok=false; first=first||$("pTarget"); }
+  if(first) first.focus();
+  return ok;
+  function fail(id,msg){ ok=false; const el=$(id); el.classList.add("invalid"); const er=el.parentElement.querySelector(".err"); if(er) er.textContent=msg; first=first||el; }
+}
+
+/* ================== LIVE DATA (honest, with fallbacks) ================== */
+async function loadMarket(){
+  const c=country(S.p.target), iso=c[0];
+  $("mInflSrc").textContent="Loading live data…";
+  const wb = (ind)=>fetchJSON(`https://api.worldbank.org/v2/country/${iso}/indicator/${ind}?format=json&mrnev=1`).then(j=>{ const d=j&&j[1]&&j[1][0]; if(!d||d.value==null) throw 0; return {v:d.value,y:d.date}; });
+  const [inf,gdp,pop,fx] = await Promise.allSettled([
+    wb("FP.CPI.TOTL.ZG"), wb("NY.GDP.PCAP.CD"),
+    fetchJSON(`https://restcountries.com/v3.1/alpha/${iso}?fields=population`).then(j=>{ const p=Array.isArray(j)?j[0].population:j.population; if(!p) throw 0; return p; }),
+    c[2]==="EUR" ? Promise.resolve({rate:1,date:"fixed"}) : fetchJSON(`https://api.frankfurter.app/latest?from=EUR&to=${c[2]}`).then(j=>{ const r=j.rates&&j.rates[c[2]]; if(!r) throw 0; return {rate:r,date:j.date}; })
+  ]);
+  if(inf.status==="fulfilled"){ S.m.infl=inf.value.v; S.m.inflYear=inf.value.y; S.m.inflLive=true; } else { S.m.inflLive=false; S.m.infl=null; }
+  if(gdp.status==="fulfilled"){ S.m.gdp=gdp.value.v; S.m.gdpYear=gdp.value.y; S.m.gdpLive=true; } else { S.m.gdpLive=false; S.m.gdp=null; }
+  if(pop.status==="fulfilled"){ S.m.pop=pop.value; S.m.popLive=true; } else { S.m.pop=c[3]; S.m.popLive=false; }
+  if(fx.status==="fulfilled"){ S.m.rate=fx.value.rate; S.m.rateDate=fx.value.date; S.m.rateLive=true; } else { S.m.rate=c[4]; S.m.rateLive=false; }
+  save(); renderAll();
+}
+
+/* ================== CALCULATIONS ================== */
+function compat(){
+  const vals=RATINGS.map(r=>S.r[r.k]).filter(v=>v);
+  if(vals.length<RATINGS.length) return null;
+  const avg=vals.reduce((a,b)=>a+b,0)/vals.length;
+  return {avg, score:Math.round((avg-1)/4*100)};
+}
+function clashes(){
+  return RATINGS.filter(r=>S.r[r.k]).map(r=>({r,v:S.r[r.k]})).sort((a,b)=>a.v-b.v).slice(0,2).filter(x=>x.v<=3);
+}
+function saturation(){
+  const n=num(S.m.comp), pop=S.m.pop||country(S.p.target)[3];
+  if(n===null||n<0||!pop) return null;
+  const per=n/pop*100000;
+  let lvl = per<30?"Low":per<=80?"Medium":"High";
+  return {per, lvl};
+}
+function genVariants(){
+  const p=S.p, price=num(p.price)||0, tasteClash=(S.r.taste||5)<=2, priceClash=(S.r.price||5)<=2;
+  const isDrink=/coffee|tea|drink|beverage|juice|soda/i.test(p.cat+" "+p.name);
+  const r1=x=>Math.round(x*10)/10;
+  return [
+    {id:"A", name:`${p.name} — as at home`, promise:p.sold||"Original positioning", occasion:"Same as home", price:r1(price), why:"Control: tests whether the home positioning works here."},
+    {id:"B", name:`${p.name} — ${isDrink?"afternoon dessert treat":"afternoon treat"}${tasteClash?", less sweet":""}`, promise:`Same product for a new moment of the day${tasteClash?", adapted to local taste":""}.`, occasion:"Afternoon / treat", price:r1(price*0.8), why:`Answers: ${tasteClash?"taste clash":"usage occasion"}${priceClash?" + price clash":""}.`},
+    {id:"C", name:`Small ${p.name.toLowerCase()} for students${tasteClash?", low sugar":""}`, promise:"Smaller format, student price, new audience.", occasion:"Between classes / on the go", price:r1(price*0.6), why:`Answers: ${priceClash?"price clash":"new audience"} with a lower-commitment format.`}
+  ];
+}
+function results(){
+  const R=S.resp, n=R.length;
+  const pct=[0,1,2].map(i=> n? R.filter(x=>x.tries[i]).length/n*100 : 0);
+  let best=0; pct.forEach((p,i)=>{ if(p>pct[best] || (p===pct[best] && S.v[i] && S.v[best] && S.v[i].price<S.v[best].price)) best=i; });
+  const medLocal=median(R.map(x=>x.max).filter(Number.isFinite));
+  const sweet=n? R.reduce((a,x)=>a+x.sweet,0)/n : null;
+  return {n,pct,best,medLocal,medEur: medLocal!=null ? medLocal/rate() : null, sweet};
+}
+function money(){
+  const c=num(S.p.cost), price=num(S.p.price), m=S.money;
+  const ship=num(m.ship)||0, duty=num(m.duty)||0, store=num(m.store)||0, vat=num(m.vat)||0, full=num(m.full), test=num(m.test), sales=num(m.sales);
+  if(c===null||price===null) return null;
+  const landed=c+ship+c*duty/100+store;
+  const be=(gross)=>{ const net=gross/(1+vat/100), margin=net-landed; const units= margin>0 && full!=null ? full/margin : null; const months= units!=null && sales>0 ? units/sales : null; return {gross,net,margin,units,months}; };
+  const res=results();
+  return {landed, planned:be(price), gz: res.n>=1 && res.medEur!=null ? be(res.medEur) : null, full, test, protectedEur: full!=null&&test!=null? full-test : null, pctRisk: full>0&&test!=null? test/full*100 : null};
+}
+function verdict(){
+  const cp=compat(), sat=saturation(), res=results(), mo=money();
+  const sig={
+    demand:{label:"Gen Z demand", tag:"Rogers · Trialability"},
+    compat:{label:"Compatibility", tag:"Rogers · Compatibility"},
+    market:{label:"Market", tag:"Market signals"},
+    money:{label:"Money", tag:"Break-even"}
+  };
+  // demand
+  if(res.n<5){ sig.demand.s="mid"; sig.demand.t=`${res.n} of 5 testers needed`; }
+  else { const ok=res.pct[res.best]>=S.pass; sig.demand.s= ok?"ok":"bad"; sig.demand.t=`Best: ${S.v[res.best]?S.v[res.best].id:"?"} at ${res.pct[res.best].toFixed(0)}% vs pass ${S.pass}%`; }
+  // compat
+  if(!cp){ sig.compat.s="mid"; sig.compat.t="Rate all 5 habit questions"; }
+  else { sig.compat.s= cp.score>=60?"ok":cp.score>=40?"mid":"bad"; sig.compat.t=`${cp.score}/100`; }
+  // market
+  const inflHigh = S.m.infl!=null && S.m.infl>4;
+  if(!sat){ sig.market.s="mid"; sig.market.t="Add competitor number"; }
+  else { sig.market.s= sat.lvl==="High"?"bad":sat.lvl==="Medium"||inflHigh?"mid":"ok"; sig.market.t=`Saturation ${sat.lvl}${inflHigh?" · inflation alert":""}`; }
+  // money
+  const useGz = mo && mo.gz && res.n>=5;
+  const m = mo ? (useGz?mo.gz:mo.planned) : null;
+  if(!m){ sig.money.s="mid"; sig.money.t="Add cost and price"; }
+  else if(m.margin<=0){ sig.money.s="bad"; sig.money.t=`Unprofitable at ${useGz?"the Gen Z":"the planned"} price`; }
+  else { sig.money.s= m.months!=null && m.months<=18 ? "ok":"mid"; sig.money.t=`${m.months!=null? m.months.toFixed(1)+" months":"margin "+eur(m.margin)} at ${useGz?"Gen Z":"planned"} price`; }
+
+  let word="WAIT", text="Not enough evidence yet: collect at least 5 Gen Z answers, rate all habit questions and add the money inputs.";
+  const ready = res.n>=5 && cp && sat && mo;
+  if(ready){
+    const demandOK = res.pct[res.best]>=S.pass;
+    const profitBest = (mo.gz && mo.gz.margin>0) || mo.planned.margin>0;
+    const profitGz = mo.gz ? mo.gz.margin>0 : mo.planned.margin>0;
+    const bestV = S.v[res.best];
+    if(!demandOK || !profitBest || (sat.lvl==="High" && cp.score<40)){
+      word="KILL";
+      const reason = !demandOK ? `no variant reached the ${S.pass}% pass mark` : !profitBest ? "it is unprofitable even at the best price" : "the market is saturated and the product clashes with local habits";
+      text=`Stop now: ${reason}. Capital protected by testing first: ${eur0(mo.protectedEur)}.`;
+    } else if(demandOK && profitGz && cp.score>=60 && sat.lvl!=="High" && res.best===0){
+      word="GO";
+      text=`Go to a controlled pilot: one city, a few points of sale, then scale step by step. Variant ${bestV.id} met the pass mark and is profitable at the price locals accept.`;
+    } else {
+      word="PIVOT";
+      const gzp = res.medLocal!=null ? (cur()==="EUR"?"€":cur()+" ")+res.medLocal.toFixed(2) : local(bestV.price);
+      text=`Adapt variant ${bestV.id} (“${bestV.name}”) at about ${gzp} and run a 2-week pop-up pilot in one city before any larger launch.`;
+    }
+  }
+  return {word,text,sig};
+}
+
+/* ================== RENDER ================== */
+function renderMarket(){
+  const m=S.m, c=country(S.p.target);
+  $("mInfl").textContent = m.infl!=null ? m.infl.toFixed(1)+"%" : "—";
+  $("mInflSrc").innerHTML = m.infl!=null ? `<span class="pill live">LIVE</span> World Bank, ${esc(m.inflYear)}` : (S.analyzed? `<span class="pill ex">UNAVAILABLE</span> live source not reachable` : "Click Analyze to load.");
+  $("mGdp").textContent = m.gdp!=null ? "$"+int(m.gdp) : "—";
+  $("mGdpSrc").innerHTML = m.gdp!=null ? `<span class="pill live">LIVE</span> World Bank, ${esc(m.gdpYear)}` : "";
+  $("mRate").textContent = c[2]==="EUR" ? "€1 (euro)" : rate().toFixed(4)+" "+c[2];
+  $("mRateSrc").innerHTML = c[2]==="EUR" ? "Same currency" : (m.rateLive? `<span class="pill live">LIVE</span> Frankfurter (ECB), ${esc(m.rateDate)}` : `<span class="pill ex">EXAMPLE RATE</span> live source unavailable`);
+  const pop=m.pop||c[3];
+  $("mPop").textContent = int(pop);
+  $("mPopSrc").innerHTML = m.popLive? `<span class="pill live">LIVE</span> REST Countries` : `<span class="pill ex">EXAMPLE</span> approx.`;
+  const sat=saturation();
+  $("satOut").textContent = sat ? `${sat.lvl} (${sat.per.toFixed(0)} per 100k)${S.m.trend==="opening"?" · trend: opening":S.m.trend==="closing"?" · trend: closing":""}` : "—";
+  $("inflAlert").innerHTML = m.infl!=null && m.infl>4 ? `<div class="alert"><b>Inflation alert:</b> ${m.infl.toFixed(1)}% (World Bank, ${esc(m.inflYear)}). Locals' spending is under pressure — the planned price is riskier.</div>` : (m.infl!=null? `<div class="alert good">Inflation ${m.infl.toFixed(1)}% (World Bank, ${esc(m.inflYear)}) — no inflation alert (rule: alert above 4%).</div>`:"");
+  const cp=compat();
+  $("compOut").textContent = cp? cp.score+"/100" : "—";
+  $("compBar").style.width = cp? cp.score+"%" : "0%";
+  $("compFormula").textContent = cp? `Score = (${cp.avg.toFixed(1)} − 1) ÷ 4 × 100 = ${cp.score}` : "Score = (average − 1) ÷ 4 × 100 — rate all 5 questions.";
+  const cl=clashes();
+  RATINGS.forEach(r=>{ const el=$("rate-"+r.k); if(el) el.classList.toggle("clash", cl.some(x=>x.r.k===r.k)); });
+  $("clashOut").innerHTML = cl.length ? `<div class="alert"><b>Clashes with local habits:</b> ${cl.map(x=>`${esc(x.r.q)} (${x.v}/5)`).join(" · ")}. Variants B and C answer these clashes.</div>` : "";
+  const nAss=RATINGS.filter(r=>S.ev[r.k]==="assumption" && S.r[r.k]).length;
+  $("assumpAlert").innerHTML = nAss>=3 ? `<div class="alert"><b>Assumptions are not evidence.</b> ${nAss} of 5 ratings are assumptions — this is the Starbucks trap. Test with locals before you scale.</div>` : (cp? `<div class="alert good">${5-nAss} of 5 ratings are based on evidence.</div>`:"");
+}
+function renderVariants(){
+  if(!S.v.length){ $("variants").innerHTML=`<p class="note">Click <b>Analyze</b> to generate the variants.</p>`; $("variantRule").textContent=""; return; }
+  const res=results();
+  $("variants").innerHTML = S.v.map((v,i)=>`
+    <div class="vcard ${res.n>=1 && i===res.best?"best":""}">
+      <div class="vid">${v.id}</div>
+      <span><span class="tag">Role prototype</span>${i===0?'<span class="tag ink">Control</span>':'<span class="tag pink">Position change</span>'}</span>
+      <label class="f" for="vn${i}">Name</label><input type="text" id="vn${i}" data-vi="${i}" data-f="name" value="${esc(v.name)}" maxlength="80">
+      <label class="f" for="vp${i}">Promise</label><input type="text" id="vp${i}" data-vi="${i}" data-f="promise" value="${esc(v.promise)}" maxlength="120">
+      <label class="f" for="vr${i}">Price (€)</label><input type="number" id="vr${i}" data-vi="${i}" data-f="price" value="${v.price}" min="0" step="0.1">
+      <div class="price">= ${local(v.price)} · occasion: ${esc(v.occasion)}</div>
+      <div class="note">${esc(v.why)}</div>
+      ${res.n? `<div class="mono">Would try: <b>${res.pct[i].toFixed(0)}%</b></div>`:""}
+    </div>`).join("");
+  $("variantRule").textContent = "Rules: A keeps the home positioning and price (control). B moves the product to a new occasion at 80% of the price, less sweet if taste clashes. C targets students in a smaller format at 60% of the price.";
+}
+function renderTest(){
+  const res=results();
+  $("nTesters").textContent=res.n;
+  $("resultBars").innerHTML = S.v.length ? S.v.map((v,i)=>`
+    <div class="bar"><span><b>${v.id}</b> ${res.n? res.pct[i].toFixed(0)+"%":""}</span>
+      <div class="track" role="img" aria-label="Variant ${v.id}: ${res.pct[i].toFixed(0)} percent would try"><div class="fill ${res.pct[i]>=S.pass?"pass":""}" style="width:${res.pct[i]}%"></div><div class="passline" style="left:${S.pass}%" title="Pass mark"></div></div>
+      <span class="mono">${local(v.price)}</span></div>`).join("") + `<p class="note">Orange line = pass mark (${S.pass}%). Green = reached it.</p>` : `<p class="note">Generate variants first.</p>`;
+  $("medPrice").textContent = res.medLocal!=null ? (cur()==="EUR"?"€":cur()+" ")+res.medLocal.toFixed(2) : "—";
+  $("avgSweet").textContent = res.sweet!=null ? res.sweet.toFixed(1)+"/10" : "—";
+  $("comments").innerHTML = res.n ? S.resp.slice(-5).reverse().filter(r=>r.comment).map(r=>`<div>“${esc(r.comment)}” <span class="mono" style="font-style:normal">· ${esc(r.age)}${r.demo?" · fictional demo tester":""}</span></div>`).join("") || `<p class="note">No comments yet.</p>` : `<p class="note">No answers yet.</p>`;
+  $("passAlert").innerHTML = (S.passAtFirst!=null && S.pass!==S.passAtFirst) ? `<div class="alert"><b>Pass mark changed after seeing results</b> (was ${S.passAtFirst}%). This breaks the test — set it back or start a new test.</div>` : "";
+  $("evidenceAlert").innerHTML = res.n<5 ? `<div class="alert info">${res.n} tester${res.n===1?"":"s"} so far — at least 5 are needed before the verdict counts.</div>` : "";
+}
+function renderMoney(){
+  const mo=money();
+  if(!mo){ $("moneyOut").innerHTML=`<p class="note">Add unit cost and planned price in Step 1.</p>`; return; }
+  const row=(lbl,b)=> b ? `<tr><td><b>${lbl}</b></td><td>${eur(b.gross)} <span class="note">(${local(b.gross)})</span></td><td>${eur(b.net)}</td><td>${b.margin>0?eur(b.margin):`<b style="color:var(--kill)">${eur(b.margin)}</b>`}</td><td>${b.margin<=0?`<b style="color:var(--kill)">Not profitable at this price</b>`:(b.units!=null? int(b.units)+" units"+(b.months!=null?` · <b>${b.months.toFixed(1)} months</b>`:" · add monthly sales"):"add launch cost")}</td></tr>` : "";
+  let delta="";
+  if(mo.gz && mo.planned.months!=null && mo.gz.months!=null) delta=`<div class="alert"><b>Gen Z reality check:</b> at the price locals accept, break-even moves from <b>${mo.planned.months.toFixed(1)}</b> to <b>${mo.gz.months.toFixed(1)} months</b>.</div>`;
+  else if(mo.gz && mo.gz.margin<=0 && mo.planned.margin>0) delta=`<div class="alert"><b>Gen Z reality check:</b> the product becomes <b>unprofitable</b> at the price locals accept.</div>`;
+  $("moneyOut").innerHTML = `
+    <div class="grid3" style="margin:6px 0 14px">
+      <div><div class="mono">Landed cost per unit</div><div class="big-num">${eur(mo.landed)}</div><p class="note">cost + shipping + duty + storage/last mile</p></div>
+      <div><div class="mono">Full launch vs cheap test</div><div class="big-num">${eur0(mo.full)} / ${eur0(mo.test)}</div><p class="note">${mo.pctRisk!=null? `Testing first risks only ${mo.pctRisk.toFixed(1)}% of the launch money.`:""}</p></div>
+      <div><div class="mono">Capital protected</div><div class="big-num">${eur0(mo.protectedEur)}</div><p class="note">if the test says KILL</p></div>
+    </div>
+    <div style="overflow-x:auto"><table class="money"><tr><th>Scenario</th><th>Price incl. tax</th><th>Net of VAT/GST</th><th>Margin / unit</th><th>Break-even</th></tr>
+    ${row("Planned price",mo.planned)}${mo.gz? row("Gen Z price (median max)",mo.gz) : `<tr><td colspan="5" class="note">The Gen Z scenario appears after the first tester answers.</td></tr>`}</table></div>${delta}`;
+}
+function renderVerdict(){
+  const v=verdict(), box=$("verdict");
+  box.className="verdict "+v.word; $("vWord").textContent=v.word; $("vText").textContent=v.text;
+  $("vSignals").innerHTML = Object.values(v.sig).map(s=>`<div class="sig"><b>${esc(s.label)}</b><span class="${s.s}">${s.s==="ok"?"✓":s.s==="bad"?"✕":"•"} ${esc(s.t)}</span><br><span class="tag" style="margin-top:6px">${esc(s.tag)}</span></div>`).join("");
+  const steps=[S.analyzed&&S.p.name, compat(), S.v.length, results().n>=5, money()&&money().planned.months!=null, v.word!=="WAIT"];
+  steps.forEach((d,i)=>$("r"+(i+1)).classList.toggle("done",!!d));
+}
+function renderTesterCards(){
+  $("tCards").innerHTML = S.v.map((v,i)=>`
+    <div class="tcard"><div class="mono" style="color:var(--cobalt)">Version ${v.id}</div><div class="tname">${esc(v.name)}</div><p style="margin:6px 0">${esc(v.promise)}</p><div class="mono">${local(v.price)} · ${esc(v.occasion)}</div>
+      <div class="tchoice" role="group" aria-label="Version ${v.id}"><button type="button" class="yes" data-t="${i}" data-a="1" aria-pressed="false">Would try</button><button type="button" class="no" data-t="${i}" data-a="0" aria-pressed="false">Not interested</button></div></div>`).join("");
+  $("tFav").innerHTML = S.v.map((v,i)=>`<option value="${i}">${v.id} · ${esc(v.name)}</option>`).join("");
+  const maxL=Math.max(1,Math.ceil((num(S.p.price)||5)*rate()*2));
+  $("tMax").max=maxL; $("tMax").step= maxL>200? Math.round(maxL/100) : 0.5; $("tMax").value=Math.round((num(S.p.price)||5)*rate());
+  updTOut();
+}
+function updTOut(){ $("tMaxOut").textContent=(cur()==="EUR"?"€":cur()+" ")+(+$("tMax").value).toFixed(2); $("tSweetOut").textContent=$("tSweet").value; }
+function renderAll(){ renderMarket(); renderVariants(); renderTest(); renderMoney(); renderVerdict(); }
+
+/* ================== ACTIONS ================== */
+async function analyze(){
+  if(!validateProduct()) return;
+  const btn=$("analyze"); if(btn.disabled) return; btn.disabled=true; btn.textContent="Analyzing…";
+  S.analyzed=true;
+  const keep = S.v.length && S.demo;
+  if(!keep) S.v=genVariants();
+  save(); renderAll();
+  try{ await loadMarket(); } catch(e){}
+  btn.disabled=false; btn.textContent="Analyze ↗";
+  toast("Analysis updated."); document.getElementById("s2").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+}
+function loadDemo(){
+  S=blank(); S.demo=true; S.analyzed=true;
+  S.p={name:"Sweet iced coffee",cat:"Coffee & beverages",home:"USA",target:"AUS",cost:"1.50",price:"6.50",sold:"Sweet coffee for busy people on the go.",aud:"Gen Z / university students"};
+  S.m.comp="26913"; S.m.compSrc="IBISWorld, Cafes and Coffee Shops in Australia, 2024"; S.m.trend="opening";
+  S.m.news="Strong independent café culture; Starbucks was seen as too sweet and too expensive (CNBC, 2018).";
+  S.r={taste:2,price:2,occasion:3,channel:4,alts:2};
+  S.ev={taste:"assumption",price:"evidence",occasion:"assumption",channel:"assumption",alts:"evidence"};
+  S.v=genVariants();
+  S.v[1].name="Iced coffee as an afternoon dessert treat, less sweet"; S.v[2].name="Small student cold brew, low sugar";
+  S.pass=40; S.passAtFirst=40;
+  S.money={ship:"0.40",duty:"5",store:"0.30",vat:"10",full:"250000",test:"1500",sales:"6000"};
+  const tries=[[1,1,1],[1,1,0],[0,1,1],[0,1,1],[0,1,0],[0,0,1],[0,0,0],[0,0,0]];
+  const maxs=[6,7,7.5,7.5,8,8,9,6.5], sweets=[5,3,4,4,3,5,4,4], ages=["20–24","16–19","20–24","25–29","20–24","16–19","20–24","25–29"];
+  const comms=["Too sweet for coffee, fine as a dessert.","I'd pay less, my local café is cheaper.","Would try it after uni with friends.","Less sugar and I'm in.","","","",""];
+  S.resp=tries.map((t,i)=>({tries:t.map(Boolean),fav:1,max:maxs[i],sweet:sweets[i],size:i%3?"small":"regular",comment:comms[i],age:ages[i],demo:true}));
+  save(); fillForm(); renderRatings(); renderAll(); loadMarket();
+  toast("Demo loaded — data is illustrative.");
+}
+let tAns=[null,null,null];
+function openTester(){
+  if(!S.v.length){ toast("Analyze the product first — the tester needs the 3 variants."); $("pName").focus(); return; }
+  tAns=[null,null,null]; renderTesterCards(); $("tComment").value=""; $("tConsent").checked=false; $("tErr").textContent="";
+  $("testerForm").hidden=false; $("testerThanks").hidden=true;
+  $("dashboard").hidden=true; $("tester").classList.add("on"); $("tester").scrollIntoView(); $("tester").querySelector("h3").setAttribute("tabindex","-1"); $("tester").querySelector("h3").focus();
+}
+function closeTester(){ $("tester").classList.remove("on"); $("dashboard").hidden=false; renderAll(); $("s4").scrollIntoView(); }
+function submitTester(){
+  if(tAns.some(a=>a===null)){ $("tErr").textContent="Answer Would try / Not interested for all three versions."; return; }
+  if(!$("tConsent").checked){ $("tErr").textContent="Please tick the consent box."; return; }
+  const max=num($("tMax").value);
+  S.resp.push({tries:tAns.map(Boolean),fav:+$("tFav").value,max:Number.isFinite(max)?max:0,sweet:+$("tSweet").value,size:$("tSize").value,comment:$("tComment").value.trim().slice(0,140),age:$("tAge").value,demo:false});
+  if(S.passAtFirst==null) S.passAtFirst=S.pass;
+  save(); $("testerForm").hidden=true; $("testerThanks").hidden=false; toast("Answer saved — dashboard updated.");
+}
+function report(){
+  const v=verdict(), res=results(), cp=compat(), sat=saturation(), mo=money();
+  return [
+    `LOCALFIT LAB — VERDICT REPORT`,`Product: ${S.p.name} (${S.p.cat}) · ${country(S.p.home)[1]} → ${country(S.p.target)[1]}`,
+    `VERDICT: ${v.word} — ${v.text}`,``,
+    `Compatibility (Rogers): ${cp?cp.score+"/100":"n/a"} · clashes: ${clashes().map(x=>x.r.q).join("; ")||"none"}`,
+    `Market: saturation ${sat?sat.lvl:"n/a"}; inflation ${S.m.infl!=null?S.m.infl.toFixed(1)+"% (World Bank "+S.m.inflYear+")":"n/a"}`,
+    `Gen Z test (${res.n} testers, pass mark ${S.pass}%): ${S.v.map((x,i)=>`${x.id} ${res.pct[i].toFixed(0)}%`).join(" · ")}`,
+    `Median max price: ${res.medLocal!=null?res.medLocal.toFixed(2)+" "+cur():"n/a"}`,
+    mo?`Break-even: planned ${mo.planned.months!=null?mo.planned.months.toFixed(1)+" months":"n/a"} · Gen Z price ${mo.gz&&mo.gz.months!=null?mo.gz.months.toFixed(1)+" months":(mo.gz&&mo.gz.margin<=0?"unprofitable":"n/a")}`:"",
+    `Capital protected by testing first: ${mo?eur0(mo.protectedEur):"n/a"}`,
+    S.demo?`(Demo data — illustrative)`:"",`Prototype-stage decision, not proof of market demand.`
+  ].filter(x=>x!=="").join("\n");
+}
+async function copyText(txt, okMsg){
+  try{ await navigator.clipboard.writeText(txt); toast(okMsg); }
+  catch(e){ $("ioBox").hidden=false; $("ioText").value=txt; $("ioText").focus(); $("ioText").select(); toast("Clipboard blocked — text selected below, copy it manually."); }
+}
+
+/* ================== EVENTS ================== */
+function bindEvents(){
+  $("analyze").addEventListener("click",analyze);
+  $("loadDemo").addEventListener("click",loadDemo);
+  $("toTester").addEventListener("click",openTester);
+  $("toTester2").addEventListener("click",openTester);
+  $("tBack").addEventListener("click",closeTester);
+  $("tBack2").addEventListener("click",closeTester);
+  $("tNext").addEventListener("click",openTester);
+  $("tSubmit").addEventListener("click",submitTester);
+  $("tMax").addEventListener("input",updTOut); $("tSweet").addEventListener("input",updTOut);
+  $("tCards").addEventListener("click",e=>{ const b=e.target.closest("button[data-t]"); if(!b) return; const i=+b.dataset.t; tAns[i]=+b.dataset.a; b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", x===b)); $("tErr").textContent=""; });
+  $("variants").addEventListener("input",e=>{ const el=e.target; if(el.dataset.vi==null) return; const v=S.v[+el.dataset.vi]; if(el.dataset.f==="price"){ const n=num(el.value); if(n!==null && n>=0) v.price=n; } else v[el.dataset.f]=el.value; save(); renderTest(); renderMoney(); renderVerdict(); });
+  $("variants").addEventListener("change",()=>renderVariants());
+  $("copyReport").addEventListener("click",()=>copyText(report(),"Verdict report copied."));
+  $("exportBtn").addEventListener("click",()=>{ $("ioBox").hidden=false; $("ioText").value=btoa(unescape(encodeURIComponent(JSON.stringify(S.resp.filter(r=>!r.demo))))); copyText($("ioText").value,"Response code copied."); });
+  $("importBtn").addEventListener("click",()=>{ $("ioBox").hidden=false; $("ioText").value=""; $("ioText").focus(); });
+  $("ioApply").addEventListener("click",()=>{ $("ioErr").textContent=""; try{ const arr=JSON.parse(decodeURIComponent(escape(atob($("ioText").value.trim())))); if(!Array.isArray(arr)) throw 0; const ok=arr.filter(r=>r&&Array.isArray(r.tries)&&r.tries.length===3).map(r=>({tries:r.tries.map(Boolean),fav:+r.fav||0,max:num(r.max)||0,sweet:Math.min(10,Math.max(0,num(r.sweet)||0)),size:String(r.size||""),comment:String(r.comment||"").slice(0,140),age:String(r.age||""),demo:false})); S.resp.push(...ok); if(S.passAtFirst==null&&ok.length) S.passAtFirst=S.pass; save(); renderAll(); toast(ok.length+" responses imported."); }catch(e){ $("ioErr").textContent="That code is not valid. Copy the full code from the other phone."; } });
+  $("resetAll").addEventListener("click",()=>{ $("confirmModal").classList.add("on"); $("cmNo").focus(); });
+  $("cmNo").addEventListener("click",()=>$("confirmModal").classList.remove("on"));
+  $("cmYes").addEventListener("click",()=>{ $("confirmModal").classList.remove("on"); S=blank(); try{localStorage.removeItem(LS);}catch(e){} fillForm(); renderRatings(); renderAll(); renderQuote(); toast("Everything reset."); });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape") $("confirmModal").classList.remove("on"); });
+  // nav + brush transition
+  const nav=$("nav"), mb=$("menuBtn");
+  mb.addEventListener("click",()=>{ const o=nav.classList.toggle("open"); mb.setAttribute("aria-expanded",o); });
+  let brushBusy=false;
+  document.querySelectorAll("a[data-nav]").forEach(a=>a.addEventListener("click",e=>{
+    const id=a.getAttribute("href").slice(1), tgt=document.getElementById(id); if(!tgt) return;
+    e.preventDefault(); nav.classList.remove("open"); mb.setAttribute("aria-expanded",false);
+    if($("tester").classList.contains("on") && id!=="test") closeTester();
+    const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const go=()=>{ tgt.scrollIntoView({behavior:reduce?"auto":"smooth"}); if(id==="test") setTimeout(()=>{ (S.p.name? $("s1"):$("pName")).focus({preventScroll:true}); },reduce?0:500); };
+    if(reduce||brushBusy){ go(); return; }
+    brushBusy=true; const b=$("brush"); b.classList.remove("on"); void b.offsetWidth; b.classList.add("on");
+    setTimeout(go,260); setTimeout(()=>{ b.classList.remove("on"); brushBusy=false; },700);
+  }));
+  // active nav
+  const secs=["test","theory","case","sources"].map(id=>document.getElementById(id));
+  if("IntersectionObserver" in window){
+    const io=new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting){ document.querySelectorAll("nav.main a").forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+en.target.id)); } }),{rootMargin:"-40% 0px -55% 0px"});
+    secs.forEach(s=>io.observe(s));
+    const rv=new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add("in"); rv.unobserve(en.target);} }),{threshold:.1});
+    document.querySelectorAll(".reveal").forEach(el=>rv.observe(el));
+  } else document.querySelectorAll(".reveal").forEach(el=>el.classList.add("in"));
+}
+
+/* ================== START ================== */
+initSelects(); renderQuote(); fillForm(); renderRatings(); bindForm(); bindEvents(); renderAll();
+if(S.analyzed && S.m.infl==null && !S.m.rateLive) loadMarket().catch(()=>{});
+</script>
+</body>
+</html>
